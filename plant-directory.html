@@ -297,6 +297,12 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
 @media (max-width:620px){.mapg{grid-template-columns:1fr}}
 .deps{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.deps label.chk{margin:5px 0 0}
 @media (max-width:620px){.deps{grid-template-columns:1fr}}
+
+.uchip{position:relative}
+.ubadge{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cred{background:var(--soft);border:1px dashed var(--amber);border-radius:12px;padding:12px 14px;margin:10px 0}
+.cred pre{margin:6px 0 8px;font:600 15px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;user-select:all}
+.urow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.urow .grow{flex:1;min-width:190px}
 </style>
 </head>
 <body>
@@ -330,7 +336,7 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
     <div class="stats" id="stats"></div>
   </div>
   </div>
-  <div class="rcol"><div class="uwrap"><button class="uchip" id="uchip"><span class="uav" id="uav"></span><span class="utx"><b id="uname"></b><small id="urole">Admin</small></span><span>&#9662;</span></button>
+  <div class="rcol"><div class="uwrap"><button class="uchip" id="uchip"><span class="uav" id="uav"></span><span class="ubadge" id="ubadge" hidden></span><span class="utx"><b id="uname"></b><small id="urole">Admin</small></span><span>&#9662;</span></button>
     <div class="umenu" id="umenu" hidden>
       <div class="uhead">Signed in as <b id="uname2"></b> &middot; <span id="urole2">Admin</span><br><small id="uver"></small></div>
       <button class="mi" id="miHelp">Tutorial</button>
@@ -397,13 +403,19 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
   <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="shData" checked style="width:auto"> Include the current plants and contacts</label>
   <div class="hint">Please note: the file itself holds this data in readable form, and the login is only a soft lock. Share it only with people you trust, and not through public links.</div>
 </div><div class="mf"><button class="btn" data-close>Cancel</button><button class="btn pri" id="shGo">Create file</button></div></dialog>
-<dialog id="dUsr" style="width:min(480px,94vw)"><div class="mb"><h3>Users &amp; sign-in</h3>
+<dialog id="dUsr" style="width:min(540px,94vw)"><div class="mb"><h3>Users &amp; sign-in</h3>
   <div class="hint">Admin ID: <b id="usrAdmin"></b> <button class="btn sm" id="usrChg" style="margin-left:8px">Change admin ID</button></div>
-  <div class="hint">People added below can <b>add</b> contacts, plants, head offices and dealers. They cannot edit, delete, export, back up or import.</div>
+  <div class="hint">People added below can <b>add</b> contacts, plants, head offices and dealers. They cannot edit, delete, export, back up or import. Everything they add is recorded in <b>Recent activity</b> with their User ID.</div>
+  <div class="cred" id="usrCred" hidden><b>Give these details to the user</b><pre id="usrCredT"></pre><button class="btn sm" id="usrCredCopy">Copy</button>
+    <div class="hint" style="margin:6px 0 0">The password is shown only now. It is kept scrambled, so nobody can look it up later. If it is forgotten, use Reset password.</div></div>
   <div class="hl" id="usrList"></div>
   <label>New user ID</label><input id="nuId" autocomplete="off">
-  <label>Password</label><input id="nuPw" type="password" autocomplete="new-password">
+  <label>Password</label><div class="lrow" style="margin:0"><input id="nuPw" autocomplete="off" style="flex:1"><button class="btn sm" id="nuGen">Suggest</button></div>
 </div><div class="mf"><button class="btn" data-close>Close</button><button class="btn pri" id="nuAdd">Add user</button></div></dialog>
+<dialog id="dRst" style="width:min(440px,94vw)"><div class="mb"><h3 id="rstT">Reset password</h3>
+  <div class="hint">Type a new password for this user, or press Suggest. After resetting, give the new password to the user.</div>
+  <label>New password</label><div class="lrow" style="margin:0"><input id="rstPw" autocomplete="off" style="flex:1"><button class="btn sm" id="rstGen">Suggest</button></div>
+</div><div class="mf"><button class="btn" data-close>Cancel</button><button class="btn pri" id="rstGo">Reset password</button></div></dialog>
 <dialog id="dCo"><div class="mb"><h3>Company profile</h3>
   <label>Company name</label><input id="coName">
   <label>Address</label><input id="coAddr" placeholder="e.g. Aligarh, Uttar Pradesh">
@@ -411,12 +423,16 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
   <label>Mail ID</label><input id="coMail">
   <label>Logo</label><div class="lrow"><button class="btn" id="coLogo">Choose logo</button><button class="btn" id="coLogoX">Remove logo</button></div>
 </div><div class="mf"><button class="btn" data-close>Cancel</button><button class="btn pri" id="coSave">Save</button></div></dialog>
-<dialog id="dHist" style="width:min(520px,94vw)"><div class="mb"><h3>Recent activity</h3><div class="hl" id="histList"></div></div><div class="mf"><button class="btn" id="histClr">Clear history</button><button class="btn pri" data-close>Close</button></div></dialog>
+<dialog id="dHist" style="width:min(580px,94vw)"><div class="mb"><h3>Recent activity</h3>
+  <div class="hint">Who did what, and when. Changes made by users are shown with their User ID.</div>
+  <select id="histUser" style="margin-bottom:8px"></select>
+  <div class="hl" id="histList"></div></div>
+  <div class="mf"><button class="btn" id="histClr">Clear history</button><button class="btn" id="histCsv">Download (Excel)</button><button class="btn pri" data-close>Close</button></div></dialog>
 <dialog id="dImp" style="width:min(780px,95vw)"><div class="mb"><h3>Import from Excel</h3>
   <div class="hint">Choose your Excel sheet (.xlsx) or a CSV file. Check the preview and press Import. People already saved are skipped, and nothing existing is changed.</div>
   <div class="lrow"><button class="btn pri" id="csvPick">Choose Excel / CSV file</button><button class="btn" id="tplBtn">Download template</button></div>
   <div id="impWork" hidden>
-    <div class="hint" id="impFile"></div>
+    <div class="hint" id="impFileName"></div>
     <div id="impSheetRow" hidden><label>Sheet</label><select id="impSheet"></select></div>
     <div id="impWideRow" hidden><label class="chk"><input type="checkbox" id="impWideOn" checked> This sheet has one row per plant, with a column for each department (several people in one cell). Read it that way.</label></div>
     <div id="impWide" hidden>
@@ -748,7 +764,7 @@ const TUT=[
   v:'<span class="backbtn" style="background:var(--amber);border-color:var(--amber);color:var(--onacc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Back</span></span>'},
  {a:1,en:['Edit and delete (admin)','Open a plant: the blue panel shows Edit and Delete. Every contact card also has Edit and Delete. Deleting a plant also deletes all its contacts, so be careful.'],
   v:'<span class="btn" style="background:var(--amber);border-color:var(--amber);font-weight:700">Edit plant</span><span class="btn" style="color:var(--danger)">Delete</span><span class="sm">Call</span><span class="sm">Edit</span><span class="sm del">Delete</span>'},
- {a:1,en:['Your menu (admin)','Tap your name at the top right. Here you find Company profile (name and logo), Users & sign-in (logins for staff who can only add), Recent activity, Import from Excel, Export, Print, Backup, Restore and Share a copy.'],
+ {a:1,en:['Your menu (admin)','Tap your name at the top right. Here you find Company profile (name and logo), Users & sign-in (create staff logins and reset their passwords), Recent activity (who changed what), Import from Excel, Export, Print, Backup, Restore and Share a copy.'],
   v:'<div class="umenu"><div class="mi">Company profile</div><div class="mi">Users &amp; sign-in</div><div class="mi">Import from Excel</div><div class="mi">Backup</div><div class="usep"></div><div class="mi out">Log out</div></div>'},
  {en:['Stay safe','When you finish work, log out from your menu. The admin should take a Backup every week. The data stays in this computer’s browser, so do not clear the browser data. Never give your login to anyone.'],
   v:'<div class="mi out" style="background:var(--card);border:1px solid var(--line);width:160px;text-align:center">Log out</div><div class="tvb" style="width:160px">Backup</div>'}
@@ -831,17 +847,22 @@ function renderDash(){
   if(!rc.length)rp.append(el('div','ds','New contacts you add will show up here.'));
   rc.forEach(c=>{const r=el('div','rec'),av=el('div','av',ini(c.name)),w=el('div'),u=plantOf(c.plantId);av.style.background=hue(c.name);
     w.append(el('div','nm',c.name),el('small',null,(c.designation||'No designation')+(u?' – '+u.name:'')));r.append(av,w);rp.append(r)});
+  if(role==='admin'){const up=dpanel('Changes made by users'),L=(db.log||[]).filter(x=>isStaff(x)&&!/^Signed in/.test(x.a)).slice(0,6);
+    if(!L.length)up.append(el('div','ds','When your staff add something, it will show up here.'));
+    L.forEach(x=>{const r=el('div','rec'),w=el('div');w.append(el('div','nm',x.a),el('small',null,x.u+' – '+new Date(x.t).toLocaleString('en-IN')+(x.t>(db.histSeen||0)?' – new':'')));r.append(w);up.append(r)});
+    if(L.length){const bt=el('button','btn sm','See full history');bt.onclick=()=>openHist('staff');up.append(bt)}
+    g.append(up)}
   g.append(rp);box.append(g);
 }
 
 // ---------- User menu, company profile, history, import ----------
 const VER='18-11-2026 · v1';
-function logA(t){const u=me||(db.auth&&db.auth.id);(db.log=db.log||[]).unshift({t:Date.now(),u,a:t});if(db.log.length>300)db.log.length=300;save()}
+function logA(t){const u=me||(db.auth&&db.auth.id);(db.log=db.log||[]).unshift({t:Date.now(),u,r:role==='user'?'u':'a',a:t});if(db.log.length>500)db.log.length=500;save()}
 function setUser(){const id=me||(db.auth&&db.auth.id)||'user',ad=role==='admin';$('#uname').textContent=id;$('#uname2').textContent=id;$('#uav').textContent=id.slice(0,2).toUpperCase();
   $('#urole').textContent=ad?'Admin':'User';$('#urole2').textContent=ad?'Admin':'User';
   $('#uver').textContent=(ad?'Can change data':'Can add data only')+' · version '+VER;
   ['colBtn','miCo','miUsr','miHist','pwBtn','miImp','csvBtn','printBtn','bakBtn','miShare','impBtn','plBtn'].forEach(k=>{$('#'+k).hidden=!ad});
-  if(ad)$('#plBtn').hidden=!SEC[sec].list}
+  if(ad)$('#plBtn').hidden=!SEC[sec].list;updateBadge()}
 $('#uchip').onclick=e=>{e.stopPropagation();setUser();$('#umenu').hidden=!$('#umenu').hidden};
 $('#umenu').onclick=e=>{if(e.target.closest('.mi'))$('#umenu').hidden=true};
 document.addEventListener('click',e=>{if(!e.target.closest('.uwrap'))$('#umenu').hidden=true});
@@ -851,23 +872,58 @@ $('#coSave').onclick=()=>{const n=$('#coName').value.trim();if(!n){toast('Enter 
   db.company=n;db.addr=$('#coAddr').value.trim();db.cphone=$('#coPh').value.trim();db.cmail=$('#coMail').value.trim();logA('Company profile updated');save();$('#dCo').close();render();toast('Company profile saved')};
 $('#coLogo').onclick=()=>$('#logoFile').click();
 $('#coLogoX').onclick=()=>{db.logo=null;save();setLogo();toast('Logo removed')};
+const copyTxt=(t,msg)=>{const fb=()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy');toast(msg)}catch(e){}x.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),fb);else fb()};
+const genPw=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';let p;
+  do{p=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>A[x%A.length]).join('')}while(!pwOk(p));return p};
+function showCred(id,pw){$('#usrCredT').textContent='User ID: '+id+'\nPassword: '+pw;$('#usrCred').hidden=false}
 function renderUsers(){const b=$('#usrList');b.textContent='';$('#usrAdmin').textContent=db.auth.id;
   const U=db.users||[];if(!U.length)b.append(el('div',null,'No users added yet.'));
-  U.forEach(u=>{const d=el('div',null,u.id),x=el('button','sm del','Remove');x.style.float='right';
-    x.onclick=()=>{if(confirm('Remove user '+u.id+'?')){db.users=db.users.filter(y=>y.id!==u.id);logA('Removed user '+u.id);save();renderUsers()}};d.append(x);b.append(d)})}
-$('#miUsr').onclick=()=>{renderUsers();$('#nuId').value='';$('#nuPw').value='';$('#dUsr').showModal()};
-$('#usrChg').onclick=()=>{$('#dUsr').close();setMode('uid');$('#lp').textContent='Current admin ID: '+db.auth.id+'. Enter a new ID and your current password.'};
-$('#nuAdd').onclick=async()=>{const id=$('#nuId').value.trim().toLowerCase(),pw=$('#nuPw').value;
+  U.forEach(u=>{const d=el('div','urow'),g=el('span','grow'),mine=(db.log||[]).filter(x=>x.u===u.id&&!/^Signed in/.test(x.a)),last=(db.log||[]).find(x=>x.u===u.id);
+    g.append(el('b',null,u.id),el('small',null,'Password: •••••••• (kept scrambled, use Reset to set a new one)'),
+      el('small',null,mine.length+' change'+(mine.length===1?'':'s')+(last?' – last active '+new Date(last.t).toLocaleString('en-IN'):' – not used yet')));
+    const rb=el('button','sm','Reset password'),xb=el('button','sm del','Remove');
+    rb.onclick=()=>openReset(u.id);
+    xb.onclick=()=>{if(role==='admin'&&confirm('Remove user '+u.id+'?')){db.users=db.users.filter(y=>y.id!==u.id);logA('Removed user '+u.id);save();renderUsers()}};
+    d.append(g,rb,xb);b.append(d)})}
+$('#miUsr').onclick=()=>{if(role!=='admin')return;renderUsers();$('#usrCred').hidden=true;$('#nuId').value='';$('#nuPw').value='';$('#dUsr').showModal()};
+$('#usrChg').onclick=()=>{if(role!=='admin')return;$('#dUsr').close();setMode('uid');$('#lp').textContent='Current admin ID: '+db.auth.id+'. Enter a new ID and your current password.'};
+$('#nuGen').onclick=()=>{$('#nuPw').value=genPw()};
+$('#usrCredCopy').onclick=()=>copyTxt($('#usrCredT').textContent,'Details copied');
+let rstId=null;
+function openReset(id){if(role!=='admin')return;rstId=id;$('#rstT').textContent='Reset password for '+id;$('#rstPw').value=genPw();$('#dRst').showModal()}
+$('#rstGen').onclick=()=>{$('#rstPw').value=genPw()};
+$('#rstGo').onclick=async()=>{if(role!=='admin')return;const pw=$('#rstPw').value.trim(),u=(db.users||[]).find(x=>x.id===rstId);if(!u)return;
+  if(!pwOk(pw)){toast(PWMSG);return}
+  const m=METHOD(),salt=rnd(8);u.m=m;u.salt=salt;u.h=await H(pw,salt,m);u.pwt=Date.now();
+  logA('Reset password for '+u.id);save();$('#dRst').close();showCred(u.id,pw);renderUsers();toast('Password reset')};
+$('#nuAdd').onclick=async()=>{if(role!=='admin')return;const id=$('#nuId').value.trim().toLowerCase(),pw=$('#nuPw').value.trim();
   if(id.length<3){toast('User ID must be at least 3 characters');return}
   if(id===db.auth.id||(db.users||[]).some(u=>u.id===id)){toast('This User ID is already in use');return}
   if(!pwOk(pw)){toast(PWMSG);return}
   const m=METHOD(),salt=rnd(8);(db.users=db.users||[]).push({id,m,salt,h:await H(pw,salt,m),t:Date.now()});
-  logA('Added user '+id);save();$('#nuId').value='';$('#nuPw').value='';renderUsers();toast('User added')};
-$('#miHist').onclick=()=>{const b=$('#histList');b.textContent='';const L=(db.log||[]).slice(0,100);
+  logA('Added user '+id);save();$('#nuId').value='';$('#nuPw').value='';showCred(id,pw);renderUsers();toast('User added')};
+const isStaff=x=>x.r?x.r==='u':!!(x.u&&db.auth&&x.u!==db.auth.id);
+const newStaff=()=>(db.log||[]).filter(x=>isStaff(x)&&!/^Signed in/.test(x.a)&&x.t>(db.histSeen||0)).length;
+function updateBadge(){const n=role==='admin'?newStaff():0,bd=$('#ubadge');bd.hidden=!n;bd.textContent=n>99?'99+':String(n);
+  $('#miHist').textContent='Recent activity (history)'+(n?' – '+n+' new':'')}
+function histRows(){const f=$('#histUser').value||'all';let L=db.log||[];
+  if(f==='staff')L=L.filter(isStaff);else if(f!=='all')L=L.filter(x=>x.u===f);return L}
+function drawHist(){if(role!=='admin')return;const b=$('#histList');b.textContent='';const L=histRows().slice(0,150),seen=db.histSeen||0;
   if(!L.length)b.append(el('div',null,'No activity yet.'));
-  L.forEach(x=>{const d=el('div',null,x.a);d.append(el('small',null,new Date(x.t).toLocaleString('en-IN')+(x.u?' – '+x.u:'')));b.append(d)});
-  $('#dHist').showModal()};
-$('#histClr').onclick=()=>{if(confirm('Clear the activity history?')){db.log=[];save();$('#miHist').click()}};
+  L.forEach(x=>{const d=el('div',null,x.a),sm=el('small'),st=isStaff(x),w=el('b',null,(x.u||'unknown')+(st?' (user)':' (admin)'));
+    if(st)w.style.color='var(--pvt)';sm.append(new Date(x.t).toLocaleString('en-IN')+' – ',w);d.append(sm);b.append(d)})}
+function openHist(f){if(role!=='admin')return;
+  const sel=$('#histUser');sel.textContent='';sel.append(new Option('Everyone','all'),new Option('Only changes made by users','staff'));
+  [...new Set((db.log||[]).map(x=>x.u).filter(Boolean))].forEach(i=>sel.append(new Option(i+(db.auth&&i===db.auth.id?' (admin)':''),i)));
+  sel.value=f||'all';drawHist();db.histSeen=Date.now();save();updateBadge();$('#dHist').showModal()}
+$('#miHist').onclick=()=>openHist('all');
+$('#histUser').onchange=drawHist;
+$('#histCsv').onclick=()=>{if(role!=='admin')return;const esc=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
+  const lines=[['Time','User ID','Who','What happened'].join(',')];
+  histRows().forEach(x=>lines.push([new Date(x.t).toLocaleString('en-IN'),x.u,isStaff(x)?'User':'Admin',x.a].map(esc).join(',')));
+  download('activity-history-'+stamp()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8')};
+$('#histClr').onclick=()=>{if(role!=='admin')return;if(confirm('Clear the activity history?')){const f=$('#histUser').value;db.log=[];save();openHist(f)}};
 $('#miImp').onclick=()=>openImp();
 $('#csvPick').onclick=()=>$('#csvFile').click();
 $('#tplBtn').onclick=()=>{const esc=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
@@ -1102,7 +1158,7 @@ $('#csvFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     sheets=sheets.filter(x=>x.rows.length);if(!sheets.length)throw new Error('No data was found in this file.');
     IMP.sheets=sheets;IMP.file=f.name;const sel=$('#impSheet');sel.textContent='';
     sheets.forEach((x,i)=>sel.append(new Option(x.name+' ('+x.rows.length+' rows)',String(i))));
-    $('#impSheetRow').hidden=sheets.length<2;$('#impFile').textContent='File: '+f.name;$('#impWork').hidden=false;msg.textContent='';loadSheet(0)}
+    $('#impSheetRow').hidden=sheets.length<2;$('#impFileName').textContent='File: '+f.name;$('#impWork').hidden=false;msg.textContent='';loadSheet(0)}
   catch(err){msg.textContent=err.message||'Could not read this file.';$('#impWork').hidden=true;$('#impGo').disabled=true}};
 
 const _csv=$('#csvBtn').onclick,_bak=$('#bakBtn').onclick;
@@ -1502,6 +1558,12 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
 @media (max-width:620px){.mapg{grid-template-columns:1fr}}
 .deps{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.deps label.chk{margin:5px 0 0}
 @media (max-width:620px){.deps{grid-template-columns:1fr}}
+
+.uchip{position:relative}
+.ubadge{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cred{background:var(--soft);border:1px dashed var(--amber);border-radius:12px;padding:12px 14px;margin:10px 0}
+.cred pre{margin:6px 0 8px;font:600 15px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;user-select:all}
+.urow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.urow .grow{flex:1;min-width:190px}
 </style>
 </head>
 <body>
@@ -1535,7 +1597,7 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
     <div class="stats" id="stats"></div>
   </div>
   </div>
-  <div class="rcol"><div class="uwrap"><button class="uchip" id="uchip"><span class="uav" id="uav"></span><span class="utx"><b id="uname"></b><small id="urole">Admin</small></span><span>&#9662;</span></button>
+  <div class="rcol"><div class="uwrap"><button class="uchip" id="uchip"><span class="uav" id="uav"></span><span class="ubadge" id="ubadge" hidden></span><span class="utx"><b id="uname"></b><small id="urole">Admin</small></span><span>&#9662;</span></button>
     <div class="umenu" id="umenu" hidden>
       <div class="uhead">Signed in as <b id="uname2"></b> &middot; <span id="urole2">Admin</span><br><small id="uver"></small></div>
       <button class="mi" id="miHelp">Tutorial</button>
@@ -1602,13 +1664,19 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
   <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="shData" checked style="width:auto"> Include the current plants and contacts</label>
   <div class="hint">Please note: the file itself holds this data in readable form, and the login is only a soft lock. Share it only with people you trust, and not through public links.</div>
 </div><div class="mf"><button class="btn" data-close>Cancel</button><button class="btn pri" id="shGo">Create file</button></div></dialog>
-<dialog id="dUsr" style="width:min(480px,94vw)"><div class="mb"><h3>Users &amp; sign-in</h3>
+<dialog id="dUsr" style="width:min(540px,94vw)"><div class="mb"><h3>Users &amp; sign-in</h3>
   <div class="hint">Admin ID: <b id="usrAdmin"></b> <button class="btn sm" id="usrChg" style="margin-left:8px">Change admin ID</button></div>
-  <div class="hint">People added below can <b>add</b> contacts, plants, head offices and dealers. They cannot edit, delete, export, back up or import.</div>
+  <div class="hint">People added below can <b>add</b> contacts, plants, head offices and dealers. They cannot edit, delete, export, back up or import. Everything they add is recorded in <b>Recent activity</b> with their User ID.</div>
+  <div class="cred" id="usrCred" hidden><b>Give these details to the user</b><pre id="usrCredT"></pre><button class="btn sm" id="usrCredCopy">Copy</button>
+    <div class="hint" style="margin:6px 0 0">The password is shown only now. It is kept scrambled, so nobody can look it up later. If it is forgotten, use Reset password.</div></div>
   <div class="hl" id="usrList"></div>
   <label>New user ID</label><input id="nuId" autocomplete="off">
-  <label>Password</label><input id="nuPw" type="password" autocomplete="new-password">
+  <label>Password</label><div class="lrow" style="margin:0"><input id="nuPw" autocomplete="off" style="flex:1"><button class="btn sm" id="nuGen">Suggest</button></div>
 </div><div class="mf"><button class="btn" data-close>Close</button><button class="btn pri" id="nuAdd">Add user</button></div></dialog>
+<dialog id="dRst" style="width:min(440px,94vw)"><div class="mb"><h3 id="rstT">Reset password</h3>
+  <div class="hint">Type a new password for this user, or press Suggest. After resetting, give the new password to the user.</div>
+  <label>New password</label><div class="lrow" style="margin:0"><input id="rstPw" autocomplete="off" style="flex:1"><button class="btn sm" id="rstGen">Suggest</button></div>
+</div><div class="mf"><button class="btn" data-close>Cancel</button><button class="btn pri" id="rstGo">Reset password</button></div></dialog>
 <dialog id="dCo"><div class="mb"><h3>Company profile</h3>
   <label>Company name</label><input id="coName">
   <label>Address</label><input id="coAddr" placeholder="e.g. Aligarh, Uttar Pradesh">
@@ -1616,12 +1684,16 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
   <label>Mail ID</label><input id="coMail">
   <label>Logo</label><div class="lrow"><button class="btn" id="coLogo">Choose logo</button><button class="btn" id="coLogoX">Remove logo</button></div>
 </div><div class="mf"><button class="btn" data-close>Cancel</button><button class="btn pri" id="coSave">Save</button></div></dialog>
-<dialog id="dHist" style="width:min(520px,94vw)"><div class="mb"><h3>Recent activity</h3><div class="hl" id="histList"></div></div><div class="mf"><button class="btn" id="histClr">Clear history</button><button class="btn pri" data-close>Close</button></div></dialog>
+<dialog id="dHist" style="width:min(580px,94vw)"><div class="mb"><h3>Recent activity</h3>
+  <div class="hint">Who did what, and when. Changes made by users are shown with their User ID.</div>
+  <select id="histUser" style="margin-bottom:8px"></select>
+  <div class="hl" id="histList"></div></div>
+  <div class="mf"><button class="btn" id="histClr">Clear history</button><button class="btn" id="histCsv">Download (Excel)</button><button class="btn pri" data-close>Close</button></div></dialog>
 <dialog id="dImp" style="width:min(780px,95vw)"><div class="mb"><h3>Import from Excel</h3>
   <div class="hint">Choose your Excel sheet (.xlsx) or a CSV file. Check the preview and press Import. People already saved are skipped, and nothing existing is changed.</div>
   <div class="lrow"><button class="btn pri" id="csvPick">Choose Excel / CSV file</button><button class="btn" id="tplBtn">Download template</button></div>
   <div id="impWork" hidden>
-    <div class="hint" id="impFile"></div>
+    <div class="hint" id="impFileName"></div>
     <div id="impSheetRow" hidden><label>Sheet</label><select id="impSheet"></select></div>
     <div id="impWideRow" hidden><label class="chk"><input type="checkbox" id="impWideOn" checked> This sheet has one row per plant, with a column for each department (several people in one cell). Read it that way.</label></div>
     <div id="impWide" hidden>
@@ -1953,7 +2025,7 @@ const TUT=[
   v:'<span class="backbtn" style="background:var(--amber);border-color:var(--amber);color:var(--onacc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Back</span></span>'},
  {a:1,en:['Edit and delete (admin)','Open a plant: the blue panel shows Edit and Delete. Every contact card also has Edit and Delete. Deleting a plant also deletes all its contacts, so be careful.'],
   v:'<span class="btn" style="background:var(--amber);border-color:var(--amber);font-weight:700">Edit plant</span><span class="btn" style="color:var(--danger)">Delete</span><span class="sm">Call</span><span class="sm">Edit</span><span class="sm del">Delete</span>'},
- {a:1,en:['Your menu (admin)','Tap your name at the top right. Here you find Company profile (name and logo), Users & sign-in (logins for staff who can only add), Recent activity, Import from Excel, Export, Print, Backup, Restore and Share a copy.'],
+ {a:1,en:['Your menu (admin)','Tap your name at the top right. Here you find Company profile (name and logo), Users & sign-in (create staff logins and reset their passwords), Recent activity (who changed what), Import from Excel, Export, Print, Backup, Restore and Share a copy.'],
   v:'<div class="umenu"><div class="mi">Company profile</div><div class="mi">Users &amp; sign-in</div><div class="mi">Import from Excel</div><div class="mi">Backup</div><div class="usep"></div><div class="mi out">Log out</div></div>'},
  {en:['Stay safe','When you finish work, log out from your menu. The admin should take a Backup every week. The data stays in this computer’s browser, so do not clear the browser data. Never give your login to anyone.'],
   v:'<div class="mi out" style="background:var(--card);border:1px solid var(--line);width:160px;text-align:center">Log out</div><div class="tvb" style="width:160px">Backup</div>'}
@@ -2036,17 +2108,22 @@ function renderDash(){
   if(!rc.length)rp.append(el('div','ds','New contacts you add will show up here.'));
   rc.forEach(c=>{const r=el('div','rec'),av=el('div','av',ini(c.name)),w=el('div'),u=plantOf(c.plantId);av.style.background=hue(c.name);
     w.append(el('div','nm',c.name),el('small',null,(c.designation||'No designation')+(u?' – '+u.name:'')));r.append(av,w);rp.append(r)});
+  if(role==='admin'){const up=dpanel('Changes made by users'),L=(db.log||[]).filter(x=>isStaff(x)&&!/^Signed in/.test(x.a)).slice(0,6);
+    if(!L.length)up.append(el('div','ds','When your staff add something, it will show up here.'));
+    L.forEach(x=>{const r=el('div','rec'),w=el('div');w.append(el('div','nm',x.a),el('small',null,x.u+' – '+new Date(x.t).toLocaleString('en-IN')+(x.t>(db.histSeen||0)?' – new':'')));r.append(w);up.append(r)});
+    if(L.length){const bt=el('button','btn sm','See full history');bt.onclick=()=>openHist('staff');up.append(bt)}
+    g.append(up)}
   g.append(rp);box.append(g);
 }
 
 // ---------- User menu, company profile, history, import ----------
 const VER='18-11-2026 · v1';
-function logA(t){const u=me||(db.auth&&db.auth.id);(db.log=db.log||[]).unshift({t:Date.now(),u,a:t});if(db.log.length>300)db.log.length=300;save()}
+function logA(t){const u=me||(db.auth&&db.auth.id);(db.log=db.log||[]).unshift({t:Date.now(),u,r:role==='user'?'u':'a',a:t});if(db.log.length>500)db.log.length=500;save()}
 function setUser(){const id=me||(db.auth&&db.auth.id)||'user',ad=role==='admin';$('#uname').textContent=id;$('#uname2').textContent=id;$('#uav').textContent=id.slice(0,2).toUpperCase();
   $('#urole').textContent=ad?'Admin':'User';$('#urole2').textContent=ad?'Admin':'User';
   $('#uver').textContent=(ad?'Can change data':'Can add data only')+' · version '+VER;
   ['colBtn','miCo','miUsr','miHist','pwBtn','miImp','csvBtn','printBtn','bakBtn','miShare','impBtn','plBtn'].forEach(k=>{$('#'+k).hidden=!ad});
-  if(ad)$('#plBtn').hidden=!SEC[sec].list}
+  if(ad)$('#plBtn').hidden=!SEC[sec].list;updateBadge()}
 $('#uchip').onclick=e=>{e.stopPropagation();setUser();$('#umenu').hidden=!$('#umenu').hidden};
 $('#umenu').onclick=e=>{if(e.target.closest('.mi'))$('#umenu').hidden=true};
 document.addEventListener('click',e=>{if(!e.target.closest('.uwrap'))$('#umenu').hidden=true});
@@ -2056,23 +2133,58 @@ $('#coSave').onclick=()=>{const n=$('#coName').value.trim();if(!n){toast('Enter 
   db.company=n;db.addr=$('#coAddr').value.trim();db.cphone=$('#coPh').value.trim();db.cmail=$('#coMail').value.trim();logA('Company profile updated');save();$('#dCo').close();render();toast('Company profile saved')};
 $('#coLogo').onclick=()=>$('#logoFile').click();
 $('#coLogoX').onclick=()=>{db.logo=null;save();setLogo();toast('Logo removed')};
+const copyTxt=(t,msg)=>{const fb=()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy');toast(msg)}catch(e){}x.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),fb);else fb()};
+const genPw=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';let p;
+  do{p=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>A[x%A.length]).join('')}while(!pwOk(p));return p};
+function showCred(id,pw){$('#usrCredT').textContent='User ID: '+id+'\nPassword: '+pw;$('#usrCred').hidden=false}
 function renderUsers(){const b=$('#usrList');b.textContent='';$('#usrAdmin').textContent=db.auth.id;
   const U=db.users||[];if(!U.length)b.append(el('div',null,'No users added yet.'));
-  U.forEach(u=>{const d=el('div',null,u.id),x=el('button','sm del','Remove');x.style.float='right';
-    x.onclick=()=>{if(confirm('Remove user '+u.id+'?')){db.users=db.users.filter(y=>y.id!==u.id);logA('Removed user '+u.id);save();renderUsers()}};d.append(x);b.append(d)})}
-$('#miUsr').onclick=()=>{renderUsers();$('#nuId').value='';$('#nuPw').value='';$('#dUsr').showModal()};
-$('#usrChg').onclick=()=>{$('#dUsr').close();setMode('uid');$('#lp').textContent='Current admin ID: '+db.auth.id+'. Enter a new ID and your current password.'};
-$('#nuAdd').onclick=async()=>{const id=$('#nuId').value.trim().toLowerCase(),pw=$('#nuPw').value;
+  U.forEach(u=>{const d=el('div','urow'),g=el('span','grow'),mine=(db.log||[]).filter(x=>x.u===u.id&&!/^Signed in/.test(x.a)),last=(db.log||[]).find(x=>x.u===u.id);
+    g.append(el('b',null,u.id),el('small',null,'Password: •••••••• (kept scrambled, use Reset to set a new one)'),
+      el('small',null,mine.length+' change'+(mine.length===1?'':'s')+(last?' – last active '+new Date(last.t).toLocaleString('en-IN'):' – not used yet')));
+    const rb=el('button','sm','Reset password'),xb=el('button','sm del','Remove');
+    rb.onclick=()=>openReset(u.id);
+    xb.onclick=()=>{if(role==='admin'&&confirm('Remove user '+u.id+'?')){db.users=db.users.filter(y=>y.id!==u.id);logA('Removed user '+u.id);save();renderUsers()}};
+    d.append(g,rb,xb);b.append(d)})}
+$('#miUsr').onclick=()=>{if(role!=='admin')return;renderUsers();$('#usrCred').hidden=true;$('#nuId').value='';$('#nuPw').value='';$('#dUsr').showModal()};
+$('#usrChg').onclick=()=>{if(role!=='admin')return;$('#dUsr').close();setMode('uid');$('#lp').textContent='Current admin ID: '+db.auth.id+'. Enter a new ID and your current password.'};
+$('#nuGen').onclick=()=>{$('#nuPw').value=genPw()};
+$('#usrCredCopy').onclick=()=>copyTxt($('#usrCredT').textContent,'Details copied');
+let rstId=null;
+function openReset(id){if(role!=='admin')return;rstId=id;$('#rstT').textContent='Reset password for '+id;$('#rstPw').value=genPw();$('#dRst').showModal()}
+$('#rstGen').onclick=()=>{$('#rstPw').value=genPw()};
+$('#rstGo').onclick=async()=>{if(role!=='admin')return;const pw=$('#rstPw').value.trim(),u=(db.users||[]).find(x=>x.id===rstId);if(!u)return;
+  if(!pwOk(pw)){toast(PWMSG);return}
+  const m=METHOD(),salt=rnd(8);u.m=m;u.salt=salt;u.h=await H(pw,salt,m);u.pwt=Date.now();
+  logA('Reset password for '+u.id);save();$('#dRst').close();showCred(u.id,pw);renderUsers();toast('Password reset')};
+$('#nuAdd').onclick=async()=>{if(role!=='admin')return;const id=$('#nuId').value.trim().toLowerCase(),pw=$('#nuPw').value.trim();
   if(id.length<3){toast('User ID must be at least 3 characters');return}
   if(id===db.auth.id||(db.users||[]).some(u=>u.id===id)){toast('This User ID is already in use');return}
   if(!pwOk(pw)){toast(PWMSG);return}
   const m=METHOD(),salt=rnd(8);(db.users=db.users||[]).push({id,m,salt,h:await H(pw,salt,m),t:Date.now()});
-  logA('Added user '+id);save();$('#nuId').value='';$('#nuPw').value='';renderUsers();toast('User added')};
-$('#miHist').onclick=()=>{const b=$('#histList');b.textContent='';const L=(db.log||[]).slice(0,100);
+  logA('Added user '+id);save();$('#nuId').value='';$('#nuPw').value='';showCred(id,pw);renderUsers();toast('User added')};
+const isStaff=x=>x.r?x.r==='u':!!(x.u&&db.auth&&x.u!==db.auth.id);
+const newStaff=()=>(db.log||[]).filter(x=>isStaff(x)&&!/^Signed in/.test(x.a)&&x.t>(db.histSeen||0)).length;
+function updateBadge(){const n=role==='admin'?newStaff():0,bd=$('#ubadge');bd.hidden=!n;bd.textContent=n>99?'99+':String(n);
+  $('#miHist').textContent='Recent activity (history)'+(n?' – '+n+' new':'')}
+function histRows(){const f=$('#histUser').value||'all';let L=db.log||[];
+  if(f==='staff')L=L.filter(isStaff);else if(f!=='all')L=L.filter(x=>x.u===f);return L}
+function drawHist(){if(role!=='admin')return;const b=$('#histList');b.textContent='';const L=histRows().slice(0,150),seen=db.histSeen||0;
   if(!L.length)b.append(el('div',null,'No activity yet.'));
-  L.forEach(x=>{const d=el('div',null,x.a);d.append(el('small',null,new Date(x.t).toLocaleString('en-IN')+(x.u?' – '+x.u:'')));b.append(d)});
-  $('#dHist').showModal()};
-$('#histClr').onclick=()=>{if(confirm('Clear the activity history?')){db.log=[];save();$('#miHist').click()}};
+  L.forEach(x=>{const d=el('div',null,x.a),sm=el('small'),st=isStaff(x),w=el('b',null,(x.u||'unknown')+(st?' (user)':' (admin)'));
+    if(st)w.style.color='var(--pvt)';sm.append(new Date(x.t).toLocaleString('en-IN')+' – ',w);d.append(sm);b.append(d)})}
+function openHist(f){if(role!=='admin')return;
+  const sel=$('#histUser');sel.textContent='';sel.append(new Option('Everyone','all'),new Option('Only changes made by users','staff'));
+  [...new Set((db.log||[]).map(x=>x.u).filter(Boolean))].forEach(i=>sel.append(new Option(i+(db.auth&&i===db.auth.id?' (admin)':''),i)));
+  sel.value=f||'all';drawHist();db.histSeen=Date.now();save();updateBadge();$('#dHist').showModal()}
+$('#miHist').onclick=()=>openHist('all');
+$('#histUser').onchange=drawHist;
+$('#histCsv').onclick=()=>{if(role!=='admin')return;const esc=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
+  const lines=[['Time','User ID','Who','What happened'].join(',')];
+  histRows().forEach(x=>lines.push([new Date(x.t).toLocaleString('en-IN'),x.u,isStaff(x)?'User':'Admin',x.a].map(esc).join(',')));
+  download('activity-history-'+stamp()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8')};
+$('#histClr').onclick=()=>{if(role!=='admin')return;if(confirm('Clear the activity history?')){const f=$('#histUser').value;db.log=[];save();openHist(f)}};
 $('#miImp').onclick=()=>openImp();
 $('#csvPick').onclick=()=>$('#csvFile').click();
 $('#tplBtn').onclick=()=>{const esc=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
@@ -2307,7 +2419,7 @@ $('#csvFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     sheets=sheets.filter(x=>x.rows.length);if(!sheets.length)throw new Error('No data was found in this file.');
     IMP.sheets=sheets;IMP.file=f.name;const sel=$('#impSheet');sel.textContent='';
     sheets.forEach((x,i)=>sel.append(new Option(x.name+' ('+x.rows.length+' rows)',String(i))));
-    $('#impSheetRow').hidden=sheets.length<2;$('#impFile').textContent='File: '+f.name;$('#impWork').hidden=false;msg.textContent='';loadSheet(0)}
+    $('#impSheetRow').hidden=sheets.length<2;$('#impFileName').textContent='File: '+f.name;$('#impWork').hidden=false;msg.textContent='';loadSheet(0)}
   catch(err){msg.textContent=err.message||'Could not read this file.';$('#impWork').hidden=true;$('#impGo').disabled=true}};
 
 const _csv=$('#csvBtn').onclick,_bak=$('#bakBtn').onclick;
