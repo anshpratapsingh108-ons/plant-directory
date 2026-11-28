@@ -776,7 +776,7 @@ document.addEventListener('keydown',e=>{if($('#dTut').open&&(e.key==='ArrowRight
 
 // ---------- Colour themes ----------
 const THEMES=[
- {n:'Classic Navy & Amber',m:'#0e2a3b',a:'#f0a202'},{n:'Forest Green & Gold',m:'#0f3b2e',a:'#f2b632'},
+ {n:'Forest Green & Gold',m:'#0f3b2e',a:'#f2b632'},{n:'Classic Navy & Amber',m:'#0e2a3b',a:'#f0a202'},
  {n:'Royal Blue & Orange',m:'#12286b',a:'#ff8a1f'},{n:'Deep Plum & Coral',m:'#351a4d',a:'#ff7a8a'},
  {n:'Charcoal & Teal',m:'#1f2933',a:'#19c2a8'},{n:'Maroon & Gold',m:'#4a1523',a:'#f4b942'},
  {n:'Midnight & Sky Blue',m:'#101a3a',a:'#38bdf8'},{n:'Espresso & Copper',m:'#2d1e17',a:'#e0883e'}];
@@ -1200,7 +1200,7 @@ $('#lAlt').onclick=()=>{const am=MODES[mode].am;if(am==='cancel')$('#lock').hidd
 $('#lock').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
 $('#pwBtn').onclick=()=>setMode('change');
 $('#lockBtn').onclick=()=>location.reload();
-{const t=db.theme;if(t)applyTheme(t.m,t.a)}
+{const t=db.theme||THEMES[0];applyTheme(t.m,t.a)}
 setMode(db.auth&&db.auth.h?'login':'setup');
 </script>
 <script type="text/plain" id="src"><!DOCTYPE html>
@@ -1981,7 +1981,7 @@ document.addEventListener('keydown',e=>{if($('#dTut').open&&(e.key==='ArrowRight
 
 // ---------- Colour themes ----------
 const THEMES=[
- {n:'Classic Navy & Amber',m:'#0e2a3b',a:'#f0a202'},{n:'Forest Green & Gold',m:'#0f3b2e',a:'#f2b632'},
+ {n:'Forest Green & Gold',m:'#0f3b2e',a:'#f2b632'},{n:'Classic Navy & Amber',m:'#0e2a3b',a:'#f0a202'},
  {n:'Royal Blue & Orange',m:'#12286b',a:'#ff8a1f'},{n:'Deep Plum & Coral',m:'#351a4d',a:'#ff7a8a'},
  {n:'Charcoal & Teal',m:'#1f2933',a:'#19c2a8'},{n:'Maroon & Gold',m:'#4a1523',a:'#f4b942'},
  {n:'Midnight & Sky Blue',m:'#101a3a',a:'#38bdf8'},{n:'Espresso & Copper',m:'#2d1e17',a:'#e0883e'}];
@@ -2405,7 +2405,7 @@ $('#lAlt').onclick=()=>{const am=MODES[mode].am;if(am==='cancel')$('#lock').hidd
 $('#lock').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
 $('#pwBtn').onclick=()=>setMode('change');
 $('#lockBtn').onclick=()=>location.reload();
-{const t=db.theme;if(t)applyTheme(t.m,t.a)}
+{const t=db.theme||THEMES[0];applyTheme(t.m,t.a)}
 setMode(db.auth&&db.auth.h?'login':'setup');
 <\/script>
 </body>
