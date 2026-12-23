@@ -117,6 +117,9 @@ th{position:sticky;top:0}
 .lco{font-weight:700;color:var(--mute);font-size:14px}
 .lbox input{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .lnk{background:none;border:0;text-decoration:underline;font-size:14px;color:inherit;padding:4px}
+#inst{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+#inst .btn{width:100%;font-weight:600}
+#inst p{font-size:13px;color:var(--mute);margin:8px 0 0}
 #lErr{color:var(--danger);font-size:14px;min-height:0}
 .rc{font:700 21px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:16px 8px;background:var(--soft);border-radius:10px;user-select:all}
 
@@ -357,6 +360,7 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
     <div class="umenu" id="umenu" hidden>
       <div class="uhead">Signed in as <b id="uname2"></b> &middot; <span id="urole2">Admin</span><br><small id="uver"></small></div>
       <button class="mi" id="miHelp">Tutorial</button>
+      <button class="mi" id="miInst" hidden>Install this app</button>
       <button class="mi" id="miCo">Company profile</button>
       <button class="mi" id="miUsr">Members &amp; sign-in</button>
       <button class="mi" id="miHist">Recent activity (history)</button>
@@ -406,6 +410,7 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
   <input id="lPw" type="password" autocomplete="current-password"><input id="lPw2" type="password" autocomplete="new-password">
   <div class="rc" id="rc" hidden></div><div id="lErr"></div>
   <button class="btn pri" id="lGo"></button><button class="lnk" id="lAlt"></button>
+  <div id="inst" hidden><button class="btn" id="instBtn">Install this app</button><p id="instHint"></p></div>
 </div></div></div>
 <div id="welcome" hidden><div><div class="llogo" id="wLogo"></div><div class="wt">Welcome to ONS</div><div class="ws" id="wCo"></div><div class="wbar"><i></i></div></div></div>
 <dialog id="dCol" style="width:min(560px,94vw)"><div class="mb"><h3>Colour theme</h3>
@@ -1351,7 +1356,9 @@ function wideRecords(){
     IMP.deps.forEach(d=>{if(!d.cb.checked)return;const dn=deptName(d.h);
       parseCell(r[d.i],ownRx(dn)).forEach(c=>out.push({unit:m?m.name:full,uid:m?m.id:null,kind:'',ty,dep:dn,name:c.name||c.des||'Unknown contact',des:c.des,phone:c.phone,email:c.email||'',rem:c.rem||''}))})});
   return out}
-function impAll(){let r=IMP.wide?wideRecords():simpleRecords();if($('#impOnlyPh').checked)r=r.filter(x=>x.phone);return r.filter(x=>x.name&&x.unit)}
+function impAll(){let r=IMP.wide?wideRecords():simpleRecords();
+  r.forEach(x=>{x.po=!x.name&&!x.phone&&!x.email}); // a plant row with nobody listed: only create the plant
+  if($('#impOnlyPh').checked)r=r.filter(x=>x.phone||x.po);return r.filter(x=>x.unit&&(x.name||x.po))}
 function impPreview(){
   const recs=impAll(),tb=$('#impPrev');tb.textContent='';
   const h=el('tr');['Plant / unit','Department','Name','Designation','Phone'].forEach(x=>h.append(el('th',null,x)));tb.append(h);
@@ -1359,9 +1366,10 @@ function impPreview(){
   const seen=new Set();let nPl=0,nEx=0;recs.forEach(r=>{const k=r.kind+'|'+r.unit.toLowerCase();if(!seen.has(k)){seen.add(k);nPl++;if(exists(r))nEx++}});
   recs.slice(0,8).forEach(r=>{const tr=el('tr'),u=el('td',null,r.unit);if(exists(r))u.append(el('small','ds',' – already in the directory'));
     tr.append(u);[r.dep,r.name,r.des,r.phone].forEach(v=>tr.append(el('td',null,v||'-')));tb.append(tr)});
-  $('#impGo').disabled=!recs.length;$('#impGo').textContent=recs.length?'Import '+recs.length+' contacts':'Import';
+  const ppl=recs.filter(r=>!r.po).length;
+  $('#impGo').disabled=!recs.length;$('#impGo').textContent=ppl?'Import '+ppl+' contacts':recs.length?'Create '+nPl+' plants':'Import';
   let hint='';
-  if(recs.length)hint=recs.length+' people with phone numbers in '+nPl+' plants or offices ('+nEx+' already in the directory, '+(nPl-nEx)+' new). Check the preview, then press Import.';
+  if(recs.length)hint=ppl+' people in '+nPl+' plants or offices ('+nEx+' already in the directory, '+(nPl-nEx)+' new). Check the preview, then press Import.';
   else if(IMP.wide)hint='No people with phone numbers were found. Check the plant column and the department columns.';
   else{const nm=IMP.sel.name&&IMP.sel.name.value==='',un=IMP.sel.unit&&IMP.sel.unit.value===''&&!$('#impFix').value.trim();
     hint=nm?'Choose which column holds the person’s name.':un?'Choose the plant column, or type one plant name below.':''}
@@ -1370,15 +1378,21 @@ $('#impHdr').onchange=buildMap;$('#impFill').onchange=impPreview;$('#impFix').on
 $('#impTarget').onchange=impPreview;$('#impWideOn').onchange=buildMode;
 $('#impSheet').onchange=()=>loadSheet(Number($('#impSheet').value));
 $('#impGo').onclick=()=>{
-  let nc=0,nu=0,sk=0;
+  let nc=0,nu=0,sk=0,nf=0;
+  const pk=s=>[...new Set((String(s||'').replace(/(\d)[\s-]+(?=\d)/g,'$1').match(/\d{8,}/g)||[]).map(d=>d.slice(-10)))]; // phone numbers compared by their last 10 digits
   impAll().forEach(x=>{
     let u=x.uid?db.plants.find(p=>p.id===x.uid):null;
     if(!u)u=db.plants.find(p=>(p.kind||'')===x.kind&&p.name.toLowerCase()===x.unit.toLowerCase());
     if(!u){u={id:uid(),name:x.unit};if(x.kind)u.kind=x.kind;if(x.kind!=='dl')u.type=x.ty;db.plants.push(u);nu++}
-    if(db.contacts.some(c=>c.plantId===u.id&&c.name.toLowerCase()===x.name.toLowerCase()&&(c.phone||'')===x.phone)){sk++;return}
+    if(x.po)return;
+    // the same person is never added twice: same plant and a shared phone number (or, with no number, the same name)
+    const kx=pk(x.phone),dup=db.contacts.find(c=>c.plantId===u.id&&(kx.length?pk(c.phone).some(k=>kx.includes(k)):(!c.phone&&c.name.toLowerCase()===x.name.toLowerCase())));
+    if(dup){sk++;let ch=false; // only blanks are filled, nothing already saved is overwritten
+      if(!dup.designation&&x.des){dup.designation=x.des;ch=true}if(!dup.dept&&x.dep){dup.dept=x.dep;ch=true}if(!dup.email&&x.email){dup.email=x.email;ch=true}
+      if(ch)nf++;return}
     db.contacts.push({id:uid(),t:Date.now(),plantId:u.id,name:x.name,designation:x.des,dept:x.dep,phone:x.phone,email:x.email,remark:x.rem});nc++});
   logA('Imported '+nc+' contacts from '+(IMP.file||'a file'));save();render();
-  $('#impMsg').textContent=nc+' contacts added, '+nu+' new plants or offices created, '+sk+' were already saved and skipped.';
+  $('#impMsg').textContent=nc+' contacts added, '+nu+' new plants or offices created, '+sk+' were already saved and skipped'+(nf?' ('+nf+' of them had a missing designation, department or mail ID filled in)':'')+'.';
   $('#impGo').disabled=true;$('#impGo').textContent='Import'};
 $('#csvFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const msg=$('#impMsg');msg.textContent='Reading the file…';
@@ -1415,7 +1429,7 @@ function setMode(m){mode=m;const c=MODES[m];
   $('#lt').textContent=c.t;$('#lp').textContent=c.p;$('#lGo').textContent=c.go;$('#lGo').hidden=!c.go;
   const al=$('#lAlt');al.hidden=!c.alt;al.textContent=c.alt||'';
   ['lId','lPw','lPw2','lCode'].forEach(i=>{const e=$('#'+i);e.hidden=!c.f.includes(i);e.value='';e.placeholder=(c.ph&&c.ph[i])||PH0[i]});
-  $('#rc').hidden=true;$('#lErr').textContent='';$('#lCo').textContent=db.company||CO;$('#lCo2').textContent=db.company||CO;paintLogo($('#lLogo'));$('#lock').hidden=false;
+  $('#rc').hidden=true;$('#lErr').textContent='';$('#lCo').textContent=db.company||CO;$('#lCo2').textContent=db.company||CO;paintLogo($('#lLogo'));$('#lock').hidden=false;paintInst();
   const f=c.f[0];if(f)$('#'+f).focus()}
 function paintLogo(e){e.textContent='';e.classList.toggle('has',!!db.logo);if(db.logo){const i=new Image();i.src=db.logo;i.alt='';e.append(i)}else e.innerHTML=BOLT}
 function splash(){paintLogo($('#wLogo'));$('#wCo').textContent=db.company||CO;const w=$('#welcome');w.hidden=false;
@@ -1448,6 +1462,27 @@ $('#lGo').onclick=async()=>{
 };
 $('#lAlt').onclick=()=>{const am=MODES[mode].am;if(am==='cancel')$('#lock').hidden=true;else if(am==='forgot')err('Please ask your admin to reset your password. If you are the admin, ask the person who set up the directory.')};
 $('#lock').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
+// ---------- Install as an app (Android/desktop Chrome: real install prompt; iPhone: Add to Home Screen hint) ----------
+let instEv=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IOS_HELP='On iPhone: tap the Share button in Safari, then “Add to Home Screen”.';
+function paintInst(){
+  const can=!isStandalone()&&(!!instEv||isIOS());
+  const box=$('#inst');box.hidden=!(can&&mode==='login');
+  $('#instBtn').hidden=!instEv;
+  $('#instHint').textContent=instEv?'Opens like a normal app, with its own icon, and no browser bar.':IOS_HELP;
+  $('#miInst').hidden=!can;
+}
+async function doInstall(){
+  if(!instEv){alert(IOS_HELP);return}
+  const ev=instEv;instEv=null;paintInst();
+  try{ev.prompt();await ev.userChoice}catch(e){}
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;paintInst()});
+window.addEventListener('appinstalled',()=>{instEv=null;paintInst();toast('App installed')});
+$('#instBtn').onclick=doInstall;
+$('#miInst').onclick=()=>{$('#umenu').hidden=true;doInstall()};
 $('#pwBtn').onclick=()=>setMode('change');
 $('#lockBtn').onclick=async()=>{try{await API.signOut()}catch(e){}location.reload()};
 async function boot(){
