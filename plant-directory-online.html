@@ -30,6 +30,9 @@ aside{background:var(--navy);color:#e6eef4;padding:24px 16px 16px;position:stick
 .pl.on{background:var(--navy2);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--amber)}
 .pl .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl .n{font-size:13px;color:#8fa6b6}
+.pl .t{min-width:0}.pl .tn{display:block;overflow:hidden;text-overflow:ellipsis}
+.pl .mw{display:block;font-size:11px;font-weight:400;color:#8fa6b6;margin-top:1px}
+.mwb{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;font-weight:600;background:#e8eef2;color:#35505f;white-space:nowrap}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .dot.g{background:#46d39a}.dot.p{background:var(--priv)}
 .sbtn{width:100%;margin-top:10px;padding:10px;border:1px dashed color-mix(in srgb,var(--navy) 72%,#fff);border-radius:10px;background:none;color:#cfdce6}
@@ -398,6 +401,7 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
 <dialog id="dPlant"><div class="mb"><h3 id="dpTitle">Add plant</h3>
   <label id="pLbl">Plant name</label><input id="pName" placeholder="e.g. Plant name, location" list="plantSug" autocomplete="off"><datalist id="plantSug"></datalist>
   <label id="pTL">Client type</label><select id="pType"><option value="g">Government</option><option value="p">Private</option></select>
+  <label id="pMWL" hidden>Capacity (MW) – optional</label><input id="pMW" inputmode="decimal" placeholder="e.g. 1320" autocomplete="off" hidden>
 </div><div class="mf"><button class="btn" data-close>Cancel</button><button class="btn pri" id="savePlant">Save plant</button></div></dialog>
 
 <datalist id="desList"><option value="JE – Junior Engineer"><option value="AE – Assistant Engineer"><option value="AEE – Assistant Executive Engineer"><option value="Deputy Executive Engineer (Dy. EE)"><option value="EE – Executive Engineer"><option value="Additional Executive Engineer"><option value="SE – Superintending Engineer"><option value="CE – Chief Engineer"><option value="Engineer"><option value="Sr. Engineer – Senior Engineer"><option value="AM – Assistant Manager"><option value="DM – Deputy Manager"><option value="Manager"><option value="SM – Senior Manager"><option value="DGM – Deputy General Manager"><option value="AGM – Additional General Manager"><option value="GM – General Manager"><option value="CGM – Chief General Manager"><option value="ED – Executive Director"><option value="Director (Technical)"><option value="Director (Operations)"><option value="Director (Finance)"><option value="MD – Managing Director"><option value="CMD – Chairman &amp; Managing Director"><option value="CEO – Chief Executive Officer"><option value="COO – Chief Operating Officer"><option value="CFO – Chief Financial Officer"><option value="VP – Vice President"><option value="AVP – Assistant Vice President"><option value="Plant Head"><option value="Station Head"><option value="Station Manager"><option value="Project Head"><option value="HOD – Head of Department"><option value="Head – O&amp;M (Operation &amp; Maintenance)"><option value="SIC – Shift In-charge"><option value="C&amp;M – Contracts &amp; Materials"><option value="Purchase Head"><option value="Purchase Officer"><option value="Procurement Officer"><option value="Stores In-charge"><option value="AO – Accounts Officer"><option value="Finance Head"><option value="User – User Department Representative"></datalist>
@@ -508,11 +512,14 @@ const histSeenAt=()=>db.histSeen[me]||0;
 const errText=e=>String((e&&e.message)||e||'Something went wrong').replace(/^Error:\s*/,'');
 
 // ---------- Online data: what is on the server, and how changes get there ----------
-const pRow=p=>({id:p.id,name:p.name,type:p.type||null,kind:p.kind||null});
+let MWOK=false; // true once the online database has the MW (capacity) column; until then MW is hidden and never sent
+const mwN=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)&&n>0&&n<=100000?Math.round(n*10)/10:null};
+const mwTxt=p=>p&&!p.kind&&p.mw!=null?Number(p.mw).toLocaleString('en-IN')+' MW':'';
+const pRow=p=>{const r={id:p.id,name:p.name,type:p.type||null,kind:p.kind||null};if(MWOK)r.mw=!p.kind&&p.mw!=null?p.mw:null;return r};
 const cRow=c=>({id:c.id,plant_id:c.plantId,name:c.name,designation:c.designation||'',dept:c.dept||'',phone:c.phone||'',email:c.email||'',remark:c.remark||'',t:c.t||null});
-const fromP=r=>{const p={id:r.id,name:r.name};if(r.type)p.type=r.type;if(r.kind)p.kind=r.kind;return p};
+const fromP=r=>{const p={id:r.id,name:r.name};if(r.type)p.type=r.type;if(r.kind)p.kind=r.kind;if(!r.kind&&mwN(r.mw)!=null)p.mw=mwN(r.mw);return p};
 const fromC=r=>({id:r.id,t:r.t,plantId:r.plant_id,name:r.name,designation:r.designation||'',dept:r.dept||'',phone:r.phone||'',email:r.email||'',remark:r.remark||''});
-const kP=p=>JSON.stringify([p.name,p.type||null,p.kind||null]);
+const kP=p=>JSON.stringify([p.name,p.type||null,p.kind||null,p.mw==null?null:p.mw]);
 const kC=c=>JSON.stringify([c.plantId,c.name,c.designation||'',c.dept||'',c.phone||'',c.email||'',c.remark||'']);
 const settingsOf=()=>({company:db.company||CO,addr:db.addr||'',cphone:db.cphone||'',cmail:db.cmail||'',logo:db.logo||null});
 const normSettings=s=>{s=s||{};return{company:s.company||CO,addr:s.addr||'',cphone:s.cphone||'',cmail:s.cmail||'',logo:s.logo||null}};
@@ -528,6 +535,7 @@ async function reloadAll(){
   if(!me0||!me0.active){await forceOut();return}
   if(me0.role!==role){role=me0.role;if(unlocked)setUser()}
   const d=await API.loadAll(role==='admin');
+  MWOK=d.plants.length>0&&'mw' in d.plants[0];
   db.plants=d.plants.map(fromP);db.contacts=d.contacts.map(fromC);applySettings(d.settings);
   db.log=(d.activity||[]).map(mapLog);snapshot();
   try{lastState=JSON.stringify(await API.syncState())}catch(e){lastState=null}
@@ -672,7 +680,8 @@ function renderSide(){
   const s=$('#side'),st=s.scrollTop,pq=$('#pf').value.trim().toLowerCase();s.textContent='';
   const mk=(id,label,n,p)=>{const b=el('button','pl'+(sel===id?' on':''));
     if(p){const d=el('span','dot '+p.type);b.append(d)}else{const d=el('span','dot');d.style.background='#6f8da3';b.append(d)}
-    b.append(el('span','t',label),el('span','n',n));b.onclick=()=>{sel=id;lv='contacts';lvType=null;q='';$('#search').value='';render()};s.append(b)};
+    const mt=mwTxt(p),t=el('span','t');t.append(el('span','tn',label));if(mt){t.append(el('small','mw',mt));b.title=label+' – '+mt}b.append(t,el('span','n',n));
+    b.onclick=()=>{sel=id;lv='contacts';lvType=null;q='';$('#search').value='';render()};s.append(b)};
   const cnt={};db.contacts.forEach(c=>{cnt[c.plantId]=(cnt[c.plantId]||0)+1});
   mk('all',SEC[sec].all,secContacts().length);
   const grp=sec==='ho'?[['g','Government'],['p','Private']]:[[null,'']];
@@ -716,7 +725,7 @@ function renderCore(){
   dsel.textContent='';dsel.append(new Option('All designations',''));des.forEach(d=>dsel.append(new Option(d,d)));dsel.value=des.includes(dv)?dv:'';
   const esel=$('#eFil'),ev=esel.value,dep=[...new Set(rows.map(c=>c.dept).filter(Boolean))].sort();
   esel.textContent='';esel.append(new Option('All departments',''));dep.forEach(d=>esel.append(new Option(d,d)));esel.value=dep.includes(ev)?ev:'';
-  if(p){sub.append(tagOf(p),rows.length+' contact'+(rows.length===1?'':'s'))}
+  if(p){sub.append(tagOf(p));if(mwTxt(p))sub.append(el('span','mwb',mwTxt(p)));sub.append(rows.length+' contact'+(rows.length===1?'':'s'))}
   else{const U=db.plants.filter(inSec);sub.append(lv==='units'?'Choose a '+SEC[sec].one+' to see its contacts':SEC[sec].sub);
     st.append(stat(U.length,SEC[sec].units,'',()=>{lv='units';lvType=null;render()},lv==='units'&&!lvType),stat(secContacts().length,'Contacts','',()=>{lv='contacts';lvType=null;render()},lv==='contacts'));
     if(sec==='ho')st.append(stat(U.filter(x=>x.type==='g').length,'Government','g',()=>{lv='units';lvType='g';render()},lv==='units'&&lvType==='g'),stat(U.filter(x=>x.type==='p').length,'Private','p',()=>{lv='units';lvType='p';render()},lv==='units'&&lvType==='p'))}
@@ -787,7 +796,9 @@ let editUnit=null;
 function openUnit(id){if(id?!CAN.edit():!CAN.add())return;editUnit=id||null;const u=db.plants.find(x=>x.id===id)||{};
   $('#dpTitle').textContent=(id?'Edit ':'Add ')+SEC[sec].one;$('#pLbl').textContent=SEC[sec].lbl;$('#pName').placeholder=SEC[sec].ph;
   const sg=$('#plantSug');sg.textContent='';(sec==='dl'?[]:sec==='ho'?HO_G.concat(HO_P):IND_G.concat(IND_P)).forEach(n=>sg.append(new Option(n,n)));
-  $('#pName').value=u.name||'';$('#pTL').hidden=sec==='dl';$('#pType').hidden=sec==='dl';$('#pType').value=u.type||SEC[sec].typ||'g';$('#dPlant').showModal();$('#pName').focus()}
+  $('#pName').value=u.name||'';$('#pTL').hidden=sec==='dl';$('#pType').hidden=sec==='dl';$('#pType').value=u.type||SEC[sec].typ||'g';
+  const mwShow=MWOK&&(sec==='gov'||sec==='pvt');$('#pMWL').hidden=$('#pMW').hidden=!mwShow;$('#pMW').value=u.mw!=null?String(u.mw):'';
+  $('#dPlant').showModal();$('#pName').focus()}
 function delUnit(id){if(!CAN.del())return;const u=db.plants.find(x=>x.id===id);if(!u)return;const n=db.contacts.filter(c=>c.plantId===id).length;
   if(confirm('Delete “'+u.name+'” and its '+n+' contact(s)?')){logA('Deleted '+u.name);db.plants=db.plants.filter(x=>x.id!==id);db.contacts=db.contacts.filter(c=>c.plantId!==id);save();sel='all';render()}}
 function moveUnit(id){if(!CAN.edit())return;const u=db.plants.find(x=>x.id===id);if(!u||!u.type)return;
@@ -802,8 +813,10 @@ $('#savePlant').onclick=()=>{
   const dup=db.plants.find(p=>p.id!==editUnit&&(p.kind||'')===(sec==='ho'?'ho':sec==='dl'?'dl':'')&&p.name.toLowerCase()===name.toLowerCase());
   if(dup){if(editUnit){toast('This name already exists');return}$('#dPlant').close();sec=secOf(dup);sel=dup.id;lv='contacts';lvType=null;render();toast('Already in the list – opened it');return}
   const ty=sec==='dl'?'':$('#pType').value;
+  let mw=null;if(MWOK&&(sec==='gov'||sec==='pvt')){const t=$('#pMW').value.trim();if(t){mw=mwN(t);if(mw==null){toast('Enter the MW as a number, for example 1320');return}}}
   let u;if(editUnit){u=db.plants.find(x=>x.id===editUnit);if(!u){toast('This was removed by someone else');$('#dPlant').close();render();return}u.name=name;if(ty)u.type=ty}
   else{u={id:uid(),name};if(ty)u.type=ty;if(sec==='ho')u.kind='ho';if(sec==='dl')u.kind='dl';db.plants.push(u)}
+  if(MWOK&&!u.kind){if(mw!=null)u.mw=mw;else delete u.mw}
   if(sec==='gov'||sec==='pvt')sec=u.type==='p'?'pvt':'gov';
   logA((editUnit?'Edited ':'Added ')+u.name);save();$('#dPlant').close();sel=u.id;render();toast('Saved')};
 $('#addPlantBtn').onclick=()=>openUnit();
@@ -840,8 +853,8 @@ $('#dlGo').onclick=()=>{const f=pendingDl;pendingDl=null;$('#dSave').close();if(
 const stamp=()=>new Date().toISOString().slice(0,10);
 $('#csvBtn').onclick=()=>{
   const esc=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
-  const lines=[['Section','Name of unit','Client type','Name','Designation','Department','Phone','Mail ID','Remark'].join(',')];
-  db.contacts.forEach(c=>{const p=plantOf(c.plantId)||{};lines.push([p.kind==='ho'?'Head office':p.kind==='dl'?'Dealer':'Plant',p.name,p.type==='g'?'Government':p.type==='p'?'Private':'',c.name,c.designation,c.dept,c.phone,c.email,c.remark].map(esc).join(','))});
+  const lines=[['Section','Name of unit','Client type','Name','Designation','Department','Phone','Mail ID','Remark','MW'].join(',')];
+  db.contacts.forEach(c=>{const p=plantOf(c.plantId)||{};lines.push([p.kind==='ho'?'Head office':p.kind==='dl'?'Dealer':'Plant',p.name,p.type==='g'?'Government':p.type==='p'?'Private':'',c.name,c.designation,c.dept,c.phone,c.email,c.remark,p.kind||p.mw==null?'':p.mw].map(esc).join(','))});
   download('plant-directory-'+stamp()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8')};
 const backupData=()=>({app:'ons-directory',saved:new Date().toISOString(),company:db.company,addr:db.addr,cphone:db.cphone,cmail:db.cmail,logo:db.logo,plants:db.plants,contacts:db.contacts});
 $('#bakBtn').onclick=()=>download('plant-directory-backup-'+stamp()+'.json',JSON.stringify(backupData(),null,1),'application/json');
@@ -850,7 +863,8 @@ function mergeData(d,label){
   const map={};let np=0,nc=0,sk=0;
   (d.plants||[]).forEach(p=>{if(!p||!p.name)return;
     let u=db.plants.find(x=>x.id===p.id)||db.plants.find(x=>(x.kind||'')===(p.kind||'')&&x.name.toLowerCase()===String(p.name).toLowerCase());
-    if(!u){u={id:p.id||uid(),name:String(p.name)};if(p.type)u.type=p.type;if(p.kind)u.kind=p.kind;db.plants.push(u);np++}map[p.id]=u.id});
+    if(!u){u={id:p.id||uid(),name:String(p.name)};if(p.type)u.type=p.type;if(p.kind)u.kind=p.kind;db.plants.push(u);np++}
+    if(MWOK&&!u.kind&&u.mw==null&&mwN(p.mw)!=null)u.mw=mwN(p.mw);map[p.id]=u.id});
   (d.contacts||[]).forEach(c=>{const pid=map[c.plantId];if(!pid||!c.name)return;
     if(db.contacts.some(x=>x.id===c.id||(x.plantId===pid&&x.name.toLowerCase()===String(c.name).toLowerCase()&&(x.phone||'')===(c.phone||'')))){sk++;return}
     db.contacts.push({id:c.id||uid(),t:c.t||Date.now(),plantId:pid,name:String(c.name),designation:c.designation||'',dept:c.dept||'',phone:c.phone||'',email:c.email||'',remark:c.remark||''});nc++});
@@ -897,7 +911,7 @@ function renderUnits(){
   const cnt={};db.contacts.forEach(c=>{cnt[c.plantId]=(cnt[c.plantId]||0)+1});
   const g=el('div','ugrid');
   U.forEach(u=>{const n=cnt[u.id]||0,c=el('button','ucard'+(u.type?' '+u.type:'')),m=el('div','um');
-    m.append(tagOf(u),n+' contact'+(n===1?'':'s'));c.append(el('div','un',u.name),m);
+    m.append(tagOf(u));if(mwTxt(u))m.append(el('span','mwb',mwTxt(u)));m.append(n+' contact'+(n===1?'':'s'));c.append(el('div','un',u.name),m);
     c.onclick=()=>{sel=u.id;lv='contacts';lvType=null;render()};g.append(c)});
   box.append(g)}
 const kindLabel=u=>u.kind==='ho'?'Head office':u.kind==='dl'?'Dealer':'Plant';
@@ -927,7 +941,7 @@ function renderSearch(){
   shown.forEach(({u,cs})=>{
     const isOpen=openG.has(u.id)&&cs.length>0,g=el('div','sg'+(isOpen?' open':'')),h=el('div','sgh'),dot=el('span','dot '+(u.type||'')),b=el('b'),body=el('div','sbody');
     if(!u.type)dot.style.background='#6f8da3';b.append(hl(u.name,words));body.hidden=!isOpen;
-    h.append(dot,b,tagOf(u),el('span','ds',kindLabel(u)),el('span','n',cs.length?cs.length+' contact'+(cs.length===1?'':'s'):'No contacts yet'));
+    h.append(dot,b,tagOf(u),el('span','ds',kindLabel(u)+(mwTxt(u)?' · '+mwTxt(u):'')),el('span','n',cs.length?cs.length+' contact'+(cs.length===1?'':'s'):'No contacts yet'));
     const go=()=>{sec=secOf(u);sel=u.id;lv='contacts';lvType=null;q='';$('#search').value='';render()};
     const op=el('button','sm','Open');op.title='Open '+u.name+' with all its numbers';
     op.onclick=e=>{e.stopPropagation();go()};
@@ -1188,7 +1202,8 @@ const FIELDS=[
  ['dep','Department',h=>/(department|^dept$|division)/.test(h)],
  ['rem','Remark',h=>/(remark|^note|comment)/.test(h)],
  ['sec','Section (Plant / Head office / Dealer)',h=>h==='section'||h==='category'],
- ['ty','Client type (Government / Private)',h=>/(clienttype|^type$)/.test(h)]];
+ ['ty','Client type (Government / Private)',h=>/(clienttype|^type$)/.test(h)],
+ ['mw','MW (capacity) – plants only',h=>/^(mw|capacity|capacitymw|mwcapacity|installedcapacity|installedcapacitymw)$/.test(h)]];
 async function unzipX(buf){
   const dv=new DataView(buf),u8=new Uint8Array(buf);let e=u8.length-22;
   while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
@@ -1261,14 +1276,14 @@ function impRecords(){
   const fix=$('#impFix').value.trim(),fill=$('#impFill').checked;let last='';
   return data.map(r=>{const c=i=>i<0?'':(r[i]||'').trim();
     let unit=c(ix.unit);if(unit)last=unit;else if(fill&&c(ix.name))unit=last;if(!unit)unit=fix;
-    return {unit,name:c(ix.name),phone:c(ix.phone),email:c(ix.email),des:c(ix.des),dep:c(ix.dep),rem:c(ix.rem),sec:c(ix.sec),ty:c(ix.ty)}})}
+    return {unit,name:c(ix.name),phone:c(ix.phone),email:c(ix.email),des:c(ix.des),dep:c(ix.dep),rem:c(ix.rem),sec:c(ix.sec),ty:c(ix.ty),mw:c(ix.mw)}})}
 function simpleRecords(){
   const T={gov:['','g'],pvt:['','p'],hog:['ho','g'],hop:['ho','p'],dl:['dl','']}[$('#impTarget').value];
   return impRecords().map(x=>{const sc=x.sec.toLowerCase();let kind=T[0],ty=T[1];
     if(sc.startsWith('head'))kind='ho';else if(sc.startsWith('deal'))kind='dl';else if(sc.startsWith('plant'))kind='';
     if(x.ty)ty=x.ty.toLowerCase().startsWith('p')?'p':'g';
     if(kind==='dl')ty='';else if(!ty)ty='g';
-    return {unit:x.unit,uid:null,kind,ty,dep:x.dep,name:x.name,des:x.des,phone:x.phone,email:x.email,rem:x.rem}})}
+    return {unit:x.unit,uid:null,kind,ty,dep:x.dep,name:x.name,des:x.des,phone:x.phone,email:x.email,rem:x.rem,mw:kind?'':x.mw}})}
 // ----- plant sheets: one plant per row, a column for each department -----
 const PHONE_RX=/(?<!\d)(?:(?:\+?91[\s-]*)?0?[\s-]*)?[6-9]\d{4}[\s-]?\d{5}(?!\d)|(?<!\d)0\d{2,4}[\s-]?\d{6,8}(?!\d)/g;
 const EMAIL_RX=/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
@@ -1369,7 +1384,8 @@ function impPreview(){
   const ppl=recs.filter(r=>!r.po).length;
   $('#impGo').disabled=!recs.length;$('#impGo').textContent=ppl?'Import '+ppl+' contacts':recs.length?'Create '+nPl+' plants':'Import';
   let hint='';
-  if(recs.length)hint=ppl+' people in '+nPl+' plants or offices ('+nEx+' already in the directory, '+(nPl-nEx)+' new). Check the preview, then press Import.';
+  const mwSet=new Set(recs.filter(r=>!r.kind&&mwN(r.mw)!=null).map(r=>r.unit.toLowerCase())).size;
+  if(recs.length)hint=ppl+' people in '+nPl+' plants or offices ('+nEx+' already in the directory, '+(nPl-nEx)+' new).'+(mwSet?' MW found for '+mwSet+' plants'+(MWOK?'.':' – but it cannot be saved until the database update for MW is done.'):'')+' Check the preview, then press Import.';
   else if(IMP.wide)hint='No people with phone numbers were found. Check the plant column and the department columns.';
   else{const nm=IMP.sel.name&&IMP.sel.name.value==='',un=IMP.sel.unit&&IMP.sel.unit.value===''&&!$('#impFix').value.trim();
     hint=nm?'Choose which column holds the person’s name.':un?'Choose the plant column, or type one plant name below.':''}
@@ -1378,12 +1394,13 @@ $('#impHdr').onchange=buildMap;$('#impFill').onchange=impPreview;$('#impFix').on
 $('#impTarget').onchange=impPreview;$('#impWideOn').onchange=buildMode;
 $('#impSheet').onchange=()=>loadSheet(Number($('#impSheet').value));
 $('#impGo').onclick=()=>{
-  let nc=0,nu=0,sk=0,nf=0;
+  let nc=0,nu=0,sk=0,nf=0,nm=0;const recs=impAll(),hadMW=recs.some(x=>!x.kind&&mwN(x.mw)!=null);
   const pk=s=>[...new Set((String(s||'').replace(/(\d)[\s-]+(?=\d)/g,'$1').match(/\d{8,}/g)||[]).map(d=>d.slice(-10)))]; // phone numbers compared by their last 10 digits
-  impAll().forEach(x=>{
+  recs.forEach(x=>{
     let u=x.uid?db.plants.find(p=>p.id===x.uid):null;
     if(!u)u=db.plants.find(p=>(p.kind||'')===x.kind&&p.name.toLowerCase()===x.unit.toLowerCase());
     if(!u){u={id:uid(),name:x.unit};if(x.kind)u.kind=x.kind;if(x.kind!=='dl')u.type=x.ty;db.plants.push(u);nu++}
+    if(MWOK&&!u.kind&&mwN(x.mw)!=null&&u.mw==null){u.mw=mwN(x.mw);nm++} // MW only for plants, and only where none is saved yet
     if(x.po)return;
     // the same person is never added twice: same plant and a shared phone number (or, with no number, the same name)
     const kx=pk(x.phone),dup=db.contacts.find(c=>c.plantId===u.id&&(kx.length?pk(c.phone).some(k=>kx.includes(k)):(!c.phone&&c.name.toLowerCase()===x.name.toLowerCase())));
@@ -1392,7 +1409,7 @@ $('#impGo').onclick=()=>{
       if(ch)nf++;return}
     db.contacts.push({id:uid(),t:Date.now(),plantId:u.id,name:x.name,designation:x.des,dept:x.dep,phone:x.phone,email:x.email,remark:x.rem});nc++});
   logA('Imported '+nc+' contacts from '+(IMP.file||'a file'));save();render();
-  $('#impMsg').textContent=nc+' contacts added, '+nu+' new plants or offices created, '+sk+' were already saved and skipped'+(nf?' ('+nf+' of them had a missing designation, department or mail ID filled in)':'')+'.';
+  $('#impMsg').textContent=nc+' contacts added, '+nu+' new plants or offices created, '+sk+' were already saved and skipped'+(nf?' ('+nf+' of them had a missing designation, department or mail ID filled in)':'')+'.'+(nm?' MW added for '+nm+' plants.':'')+(hadMW&&!MWOK?' MW was not saved because the database update for MW is not done yet.':'');
   $('#impGo').disabled=true;$('#impGo').textContent='Import'};
 $('#csvFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const msg=$('#impMsg');msg.textContent='Reading the file…';
