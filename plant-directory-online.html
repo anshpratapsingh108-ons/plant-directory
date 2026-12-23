@@ -122,30 +122,140 @@ th{position:sticky;top:0}
 @media print{.ph0{display:block;font-weight:700;font-size:18px;margin-bottom:12px}.hero{background:none;color:#000;padding:0;border-bottom:2px solid #000;border-radius:0}.hero h1,.stat b{color:#000}.stat{background:none;border-color:#999}.sub,.stat span{color:#444}#dFil{display:none}}
 
 [hidden]{display:none!important}
-#lock{position:fixed;inset:0;z-index:50;background:var(--navy);display:grid;place-items:center;padding:20px;overflow:auto}
-.lbox{background:var(--card);color:var(--ink);border-radius:18px;padding:30px;width:min(410px,100%);display:grid;gap:12px;border-bottom:4px solid var(--amber)}
-.lbox h2{margin:0;font-size:22px}.lbox p{margin:0;color:var(--mute);font-size:14px}
-.lco{font-weight:700;color:var(--mute);font-size:14px}
-.lbox input{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.lnk{background:none;border:0;text-decoration:underline;font-size:14px;color:inherit;padding:4px}
-#inst{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
-#inst .btn{width:100%;font-weight:600}
-#inst p{font-size:13px;color:var(--mute);margin:8px 0 0}
-#lErr{color:var(--danger);font-size:14px;min-height:0}
-.rc{font:700 21px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:16px 8px;background:var(--soft);border-radius:10px;user-select:all}
+/* ---------- Login and welcome pages: always the ONS blue look (the rest of the app follows the chosen colour theme) ---------- */
+#lock,#welcome{--navy:#0a1f45;--amber:#f6b02c;--onacc:#2a1a00;--ink:#eaf0fb;--mute:#9db0d0;--danger:#ff8f80}
+#lock{position:fixed;inset:0;z-index:50;overflow:auto;color:var(--ink);background:#06122a}
+.lstage{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);grid-template-rows:1fr;grid-template-areas:"brand panel";
+  column-gap:clamp(24px,4vw,72px);padding:0 clamp(20px,5vw,88px);overflow:hidden;
+  background:radial-gradient(900px 600px at 78% 35%,rgba(47,107,209,.38),transparent 62%),radial-gradient(800px 520px at 8% 105%,rgba(28,75,147,.55),transparent 60%),linear-gradient(165deg,#0a1f45 0%,#06122a 55%,#040b1c 100%)}
+/* faint basalt-column (hexagon) pattern */
+.lstage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23ffffff' stroke-opacity='.07'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23ffffff' stroke-opacity='.07'/%3E%3C/svg%3E");
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 70% 30%,#000 0%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 70% 30%,#000 0%,transparent 75%)}
 
-#lock{background:var(--bg);display:grid;grid-template-columns:minmax(320px,1.05fr) 1fr;place-items:stretch;padding:0}
-.lside{background-color:var(--navy);color:#fff;display:flex;align-items:center;padding:48px 56px;border-right:5px solid var(--amber);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px}
-.lsin{max-width:430px}
-.lside h1{font-size:36px;line-height:1.15;margin:26px 0 8px;letter-spacing:-.015em}
-.lside p{color:#9fb6c6;margin:0;font-size:17px}
-.lside ul{list-style:none;padding:0;margin:36px 0 0;display:grid;gap:12px;color:#cfdce6;font-size:15px}
-.lside li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:12px}
+/* brand side */
+.lbrand{grid-area:brand;position:relative;z-index:2;padding:clamp(28px,5vh,56px) 0 clamp(18px,3vh,32px);max-width:600px}
+.llrow{display:flex;align-items:center;gap:14px}
+.lbrand .llogo{width:54px;height:54px;border-radius:15px;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.16);flex:none}
+.llogo.emb{background:none}.llogo.emb img{width:100%;height:100%;object-fit:cover;padding:0;border-radius:inherit}
+.llrow b{display:block;font-size:20px;letter-spacing:.2px;font-weight:800}
+.llrow small{display:block;margin-top:2px;font-size:12.5px;color:var(--mute);letter-spacing:.3px}.llrow small:empty{display:none}
+.lbadge{display:inline-flex;align-items:center;gap:9px;margin-top:clamp(22px,5vh,54px);padding:7px 14px 7px 11px;border-radius:999px;background:rgba(246,176,44,.1);border:1px solid rgba(246,176,44,.35);color:#ffd27a;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+.lbadge i{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(246,176,44,.22);animation:lkpulse 2.4s ease-in-out infinite}
+.lbrand h1{margin:18px 0 0;font-size:clamp(34px,4.6vw,60px);line-height:1.04;letter-spacing:-1.4px;font-weight:850;color:#fff}
+.lbrand h1 em{font-style:normal;background:linear-gradient(95deg,#ffd27a 0%,#ff9a2e 55%,#ff6a1a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.llead{margin:18px 0 0;max-width:470px;font-size:clamp(15px,1.25vw,17px);line-height:1.6;color:#b9c8e3}
+.lchips{margin:clamp(18px,3.4vh,30px) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px;list-style:none}
+.lchips li{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;border-radius:12px;font-size:13.5px;font-weight:600;color:#dbe6fa;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lchips .lsw{flex:none;width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.lsw.c{background:linear-gradient(135deg,#fffdf6,#d9cfb8)}.lsw.b{background:linear-gradient(135deg,#4a5366,#12151c)}.lsw.w{background:linear-gradient(135deg,#7da3e6,#1c4b93)}
+
+/* the power plant at the bottom (drawn with code, see paintSky) */
+.lsky{position:absolute;left:0;right:0;bottom:0;height:clamp(210px,40vh,420px);z-index:1;pointer-events:none}
+.lsky svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.lk-puff{transform-box:fill-box;transform-origin:center;opacity:0;animation:lkpuff 14s ease-out infinite}
+.lk-puff.lk-s{animation-name:lksmoke;animation-duration:16s}
+.lk-blink{animation:lkblink 2.4s ease-in-out infinite}
+.lk-win{animation:lktwinkle 7s ease-in-out infinite}
+@keyframes lkpuff{0%{transform:translate(0,0) scale(.5);opacity:0}16%{opacity:1}100%{transform:translate(46px,-165px) scale(2.6);opacity:0}}
+@keyframes lksmoke{0%{transform:translate(0,0) scale(.5);opacity:0}16%{opacity:1}100%{transform:translate(170px,-130px) scale(3.4);opacity:0}}
+@keyframes lkblink{0%,100%{opacity:1}50%{opacity:.12}}
+@keyframes lktwinkle{0%,100%{opacity:.95}45%{opacity:.25}60%{opacity:.8}}
+
+/* login card */
+.lpanel{grid-area:panel;position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(24px,5vh,56px) 0}
+.lbox{position:relative;display:block;width:auto;padding:clamp(26px,3.4vw,40px);border-radius:26px;color:var(--ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 30px 80px rgba(2,8,24,.65),inset 0 1px 0 rgba(255,255,255,.18)}
+.lbox::before{content:"";position:absolute;left:28px;right:28px;top:-1px;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,transparent,var(--amber),#ff7a1a,transparent)}
+.lbox h2{margin:0;font-size:30px;font-weight:800;letter-spacing:-.6px;color:#fff}
+#lp{margin:8px 0 0;color:var(--mute);font-size:15px;line-height:1.5}
+.lform{margin-top:26px;display:grid;gap:16px}
+.llbl{display:block;margin:0 0 7px;font-size:12px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#a9bbdb}
+.lfw{position:relative}
+.lico{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#8fa4c8;pointer-events:none;transition:color .2s}
+.lfw input{display:block;width:100%;height:54px;margin:0;padding:0 50px 0 48px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(3,10,28,.55);color:#fff;font:inherit;font-size:16px;box-shadow:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.lfw input::placeholder{color:#6f84aa}
+.lfw input:hover{border-color:rgba(255,255,255,.3)}
+.lfw input:focus{outline:none;border-color:var(--amber);background:rgba(3,10,28,.75);box-shadow:0 0 0 4px rgba(246,176,44,.2)}
+.lfw input:-webkit-autofill{-webkit-text-fill-color:#fff;caret-color:#fff;box-shadow:0 0 0 100px #0b1838 inset}
+.lfw:focus-within .lico{color:var(--amber)}
+.lpe{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:none;color:#8fa4c8;display:grid;place-items:center;cursor:pointer;padding:0}
+.lpe:hover{background:rgba(255,255,255,.08);color:#fff}.lpe.on{color:var(--amber)}.lpe svg{width:20px;height:20px}
+#lErr{font-size:14px;line-height:1.4;color:#ffb3a8;background:rgba(255,143,128,.12);border:1px solid rgba(255,143,128,.35);border-radius:12px;padding:10px 14px}
+#lErr:empty{display:none}
+.rc{font:700 21px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:16px 8px;background:rgba(3,10,28,.55);border-radius:12px;user-select:all}
+#lGo{position:relative;height:56px;margin-top:6px;padding:0 18px;border:0;border-radius:14px;cursor:pointer;font:inherit;font-size:17px;font-weight:800;letter-spacing:.2px;color:var(--onacc);
+  background:linear-gradient(180deg,#ffcb55 0%,#f4a516 100%);box-shadow:0 14px 32px rgba(246,176,44,.35),inset 0 1px 0 rgba(255,255,255,.55);
+  display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .18s,box-shadow .18s,filter .18s}
+#lGo[hidden]{display:none}
+#lGo:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(246,176,44,.45),inset 0 1px 0 rgba(255,255,255,.55);filter:brightness(1.04)}
+#lGo:active{transform:none}
+#lGo svg{width:20px;height:20px;transition:transform .2s}#lGo:hover svg{transform:translateX(4px)}
+#lGo:disabled{pointer-events:none;filter:saturate(.8)}#lGo:disabled svg{display:none}
+#lGo:disabled::after{content:"";width:20px;height:20px;border-radius:50%;border:3px solid rgba(42,26,0,.25);border-top-color:#2a1a00;animation:lkspin .8s linear infinite}
+.lnk{display:block;margin:4px auto 0;background:none;border:0;color:#bcd0f3;font:inherit;font-size:14.5px;text-decoration:none;border-bottom:1px solid rgba(188,208,243,.35);padding:0 0 1px;cursor:pointer}
+.lnk:hover{color:#fff;border-color:#fff}
+.lnk[hidden]{display:none}
+#inst{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);text-align:center}
+#inst .btn{width:100%;font-weight:600;background:transparent;color:#e6eef4;border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px}
+#inst p{font-size:13px;color:var(--mute);margin:8px 0 0}
+.lnote{margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;color:var(--mute);line-height:1.5;text-align:center}
+.lcreds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;align-self:center;padding:8px 16px;border-radius:999px;font-size:12.5px;color:#a9bbdb;background:rgba(4,10,28,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lcreds span{display:inline-flex;align-items:center;gap:7px}.lcreds svg{width:15px;height:15px;color:#7da3e6}
+
+/* entrance animation */
+@keyframes lkrise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes lkfade{from{opacity:0}to{opacity:1}}
+@keyframes lkspin{to{transform:rotate(360deg)}}
+@keyframes lkpulse{50%{box-shadow:0 0 0 8px rgba(246,176,44,0)}}
+.llrow,.lbadge,.lbrand h1,.llead,.lchips,.lbox,.lcreds{animation:lkrise .7s cubic-bezier(.2,.7,.2,1) both}
+.lbadge{animation-delay:.08s}.lbrand h1{animation-delay:.16s}.llead{animation-delay:.24s}.lchips{animation-delay:.32s}.lbox{animation-delay:.2s}.lcreds{animation-delay:.4s}
+.lsky{animation:lkfade 1.6s ease .1s both}
+@media (prefers-reduced-motion:reduce){.lstage *,.lsky{animation:none!important}}
+
+/* short windows (for example the small desktop app window) */
+@media (min-width:901px) and (max-height:780px){
+  .lbrand{padding-top:22px;padding-bottom:10px}
+  .lbadge{margin-top:18px}
+  .lbrand h1{margin-top:12px;font-size:clamp(30px,6vh,46px)}
+  .llead{display:none}
+  .lchips{margin-top:16px}
+  .lchips li{font-size:12.5px;padding:6px 10px 6px 8px;gap:7px}
+  .lsky{height:clamp(170px,36vh,320px)}
+  .lpanel{padding:14px 0;gap:12px}
+  .lbox{padding:24px 30px}
+  .lbox h2{font-size:26px}
+  .lform{margin-top:16px;gap:12px}
+  .lfw input{height:50px}
+  #lGo{height:52px}
+  .lnote{margin-top:14px;padding-top:12px}
+}
+/* tablets and phones */
+@media (max-width:900px){
+  .lstage{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "panel";padding:0 20px 190px}
+  .lbrand{max-width:none;padding-top:26px;padding-bottom:6px}
+  .lbadge{margin-top:22px}
+  .lbrand h1{font-size:clamp(32px,9vw,44px)}
+  .llead{font-size:15px}
+  .lpanel{padding:18px 0 8px}
+  .lsky{height:220px}
+  .lchips li{font-size:12.5px;padding:7px 11px 7px 9px}
+}
+/* phones: keep the Log in button on the first screen */
+@media (max-width:600px){
+  .llead,.lchips{display:none}
+  .lbrand{padding-top:20px}
+  .lbadge{margin-top:16px}
+  .lbrand h1{margin-top:12px;font-size:clamp(30px,9vw,38px)}
+  .lpanel{padding-top:16px}
+  .lbox{padding:24px 22px}
+  .lbox h2{font-size:26px}
+  .lform{margin-top:18px;gap:13px}
+}
+
 .llogo{width:76px;height:76px;border-radius:20px;background:var(--amber);color:var(--onacc);display:grid;place-items:center;overflow:hidden}
 .llogo svg{width:40px;height:40px}.llogo.has{background:#fff}.llogo img{width:100%;height:100%;object-fit:contain;padding:6px}
-.lform{display:grid;place-items:center;padding:24px;overflow:auto}
-.lbox{box-shadow:0 14px 44px rgba(14,42,59,.14);padding:34px}
-.lco{display:none;font-weight:700}
 #welcome{position:fixed;inset:0;z-index:60;background:var(--navy);display:grid;place-items:center;color:#fff;text-align:center;cursor:pointer;animation:wf .4s}
 #welcome .llogo{margin:auto}
 .wt{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-.02em;margin:24px 0 8px;animation:wu .7s .15s both}
@@ -153,15 +263,8 @@ th{position:sticky;top:0}
 .wbar{width:170px;height:4px;background:rgba(255,255,255,.15);border-radius:4px;margin:28px auto 0;overflow:hidden}
 .wbar i{display:block;height:100%;background:var(--amber);animation:wb 1s linear forwards}
 @keyframes wf{from{opacity:0}to{opacity:1}}@keyframes wu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes wb{from{width:0}to{width:100%}}
-@media (max-width:820px){#lock{grid-template-columns:1fr}.lside{display:none}.lco{display:block}}
 @media (prefers-reduced-motion:reduce){#welcome,#welcome *{animation:none!important}}
 
-#lock{--bg:color-mix(in srgb,var(--navy) 72%,#000);--card:color-mix(in srgb,var(--navy) 86%,#fff);--ink:#f2f7fa;--mute:#a9bfce;--line:color-mix(in srgb,var(--navy) 70%,#fff);--soft:var(--navy);--danger:#ff8f80;background:var(--bg);color:var(--ink)}
-.lbox{border:1px solid color-mix(in srgb,var(--navy) 72%,#fff);border-bottom:4px solid var(--amber);box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.lbox input{color:#f2f7fa}.lbox input::placeholder{color:#7f98a9}
-.lbox input:focus{outline:2px solid var(--amber);outline-offset:1px}
-.lbox .btn:not(.pri){background:transparent;color:#e6eef4}
-.lco{color:#a9bfce}
 
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:color-mix(in srgb,var(--navy) 75%,#000);padding:4px;border-radius:12px;margin-bottom:12px}
 .tabs button{border:0;background:none;color:#a9bfce;padding:9px 6px;border-radius:9px;font-weight:600}
@@ -324,12 +427,6 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
 .cred{background:var(--soft);border:1px dashed var(--amber);border-radius:12px;padding:12px 14px;margin:10px 0}
 .cred pre{margin:6px 0 8px;font:600 15px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;user-select:all}
 .urow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.urow .grow{flex:1;min-width:190px}
-/* Login and welcome pages are always dark forest green with a gold accent (the rest of the app follows the chosen colour theme) */
-#lock,#welcome{--navy:#0f3b2e;--amber:#f2b632;--onacc:#1a1200}
-#lock{--ink:#f1f8f4;--mute:#a8cbbb}
-.lside p{color:#a8cbbb}.lside ul{color:#d3e8de}
-.lbox input::placeholder{color:#82a597}
-#welcome .ws{color:#a8cbbb}
 .sync{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);padding:0 4px}
 .sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#2ea66b;flex:none}
 .sync.saving::before{background:var(--amber)}.sync.off::before{background:var(--danger)}.sync.off{color:var(--danger)}
@@ -415,16 +512,37 @@ mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;bo
 
 <datalist id="desList"><option value="JE – Junior Engineer"><option value="AE – Assistant Engineer"><option value="AEE – Assistant Executive Engineer"><option value="Deputy Executive Engineer (Dy. EE)"><option value="EE – Executive Engineer"><option value="Additional Executive Engineer"><option value="SE – Superintending Engineer"><option value="CE – Chief Engineer"><option value="Engineer"><option value="Sr. Engineer – Senior Engineer"><option value="AM – Assistant Manager"><option value="DM – Deputy Manager"><option value="Manager"><option value="SM – Senior Manager"><option value="DGM – Deputy General Manager"><option value="AGM – Additional General Manager"><option value="GM – General Manager"><option value="CGM – Chief General Manager"><option value="ED – Executive Director"><option value="Director (Technical)"><option value="Director (Operations)"><option value="Director (Finance)"><option value="MD – Managing Director"><option value="CMD – Chairman &amp; Managing Director"><option value="CEO – Chief Executive Officer"><option value="COO – Chief Operating Officer"><option value="CFO – Chief Financial Officer"><option value="VP – Vice President"><option value="AVP – Assistant Vice President"><option value="Plant Head"><option value="Station Head"><option value="Station Manager"><option value="Project Head"><option value="HOD – Head of Department"><option value="Head – O&amp;M (Operation &amp; Maintenance)"><option value="SIC – Shift In-charge"><option value="C&amp;M – Contracts &amp; Materials"><option value="Purchase Head"><option value="Purchase Officer"><option value="Procurement Officer"><option value="Stores In-charge"><option value="AO – Accounts Officer"><option value="Finance Head"><option value="User – User Department Representative"></datalist>
 <div id="lock" hidden>
-<div class="lside"><div class="lsin"><div class="llogo" id="lLogo"></div><h1 id="lCo2"></h1><p>Contacts Directory</p>
-  <ul><li>Plant-wise contacts for power plants</li><li>Government and private clients, kept separate</li><li>Search by name, number or designation</li></ul></div></div>
-<div class="lform"><div class="lbox">
-  <div class="lco" id="lCo"></div><h2 id="lt"></h2><p id="lp"></p>
-  <input id="lId" autocomplete="username"><input id="lCode" autocomplete="off">
-  <input id="lPw" type="password" autocomplete="current-password"><input id="lPw2" type="password" autocomplete="new-password">
-  <div class="rc" id="rc" hidden></div><div id="lErr"></div>
-  <button class="btn pri" id="lGo"></button><button class="lnk" id="lAlt"></button>
-  <div id="inst" hidden><button class="btn" id="instBtn">Install this app</button><p id="instHint"></p></div>
-</div></div></div>
+<div class="lstage">
+  <section class="lbrand">
+    <div class="llrow"><div class="llogo" id="lLogo"></div><div><b id="lCo2"></b><small id="lCo3"></small></div></div>
+    <div class="lbadge"><i></i>Contacts Directory</div>
+    <h1>Every plant.<br>Every contact.<br><em>One tap away.</em></h1>
+    <p class="llead">Plant-wise contacts for government and private clients. Search by name, number or designation, then call straight from here.</p>
+    <ul class="lchips"><li><span class="lsw c"></span>High alumina ceramic</li><li><span class="lsw b"></span>Cast basalt</li><li><span class="lsw w"></span>WRC liners</li></ul>
+  </section>
+  <div class="lsky" id="lSky" aria-hidden="true"></div>
+  <div class="lpanel">
+    <div class="lbox">
+      <h2 id="lt"></h2><p id="lp"></p>
+      <div class="lform">
+        <div class="fld"><label class="llbl" for="lId"></label><div class="lfw"><svg class="lico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><input id="lId" autocomplete="username" autocapitalize="none" spellcheck="false"></div></div>
+        <div class="fld"><label class="llbl" for="lCode"></label><div class="lfw"><svg class="lico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><input id="lCode" autocomplete="off"></div></div>
+        <div class="fld"><label class="llbl" for="lPw"></label><div class="lfw"><svg class="lico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="lPw" type="password" autocomplete="current-password"><button class="lpe" type="button" data-for="lPw" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="fld"><label class="llbl" for="lPw2"></label><div class="lfw"><svg class="lico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="lPw2" type="password" autocomplete="new-password"><button class="lpe" type="button" data-for="lPw2" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="rc" id="rc" hidden></div><div id="lErr"></div>
+        <button class="btn pri" id="lGo"><span id="lGoT"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="lnk" id="lAlt"></button>
+      </div>
+      <div id="inst" hidden><button class="btn" id="instBtn">Install this app</button><p id="instHint"></p></div>
+      <p class="lnote" id="lNote">No account yet? Ask your admin to create a User ID for you.</p>
+    </div>
+    <div class="lcreds">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>ISO 9001:2015 certified</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Since 2005</span>
+    </div>
+  </div>
+</div>
+</div>
 <div id="welcome" hidden><div><div class="llogo" id="wLogo"></div><div class="wt">Welcome to ONS</div><div class="ws" id="wCo"></div><div class="wbar"><i></i></div></div></div>
 <dialog id="dCol" style="width:min(560px,94vw)"><div class="mb"><h3>Colour theme</h3>
   <div class="hint">Pick a colour combination. The whole software changes straight away. You can also choose your own two colours below.</div>
@@ -1456,7 +1574,7 @@ $('#csvBtn').onclick=()=>needPw(_csv);$('#bakBtn').onclick=()=>needPw(_bak);
 
 // ---------- Sign in ----------
 const MODES={
- login:{t:'Log in',p:'Enter your User ID and password to open the directory.',f:['lId','lPw'],go:'Log in',alt:'Forgot password?',am:'forgot'},
+ login:{t:'Welcome back',p:'Log in with your User ID and password to open the directory.',f:['lId','lPw'],go:'Log in',alt:'Forgot password?',am:'forgot'},
  change:{t:'Change password',p:'Enter your current password and a new one.',f:['lPw','lPw2'],go:'Change password',alt:'Cancel',am:'cancel',ph:{lPw:'Current password',lPw2:'New password'}},
  verify:{t:'Confirm it’s you',p:'Enter your password to continue. This stops someone else from exporting your data.',f:['lPw'],go:'Confirm',alt:'Cancel',am:'cancel',ph:{lPw:'Your password'}},
  noconfig:{t:'Not connected yet',p:'This copy is not connected to the online database yet. Ask the person who set up the directory for the correct file.',f:[],go:'',alt:''},
@@ -1468,12 +1586,190 @@ let mode='login',fails=0,until=0,afterVerify=null;
 const pwOk=x=>x.length>=8&&/[A-Za-z]/.test(x)&&/\d/.test(x);
 function err(t){$('#lErr').textContent=t;return false}
 function setMode(m){mode=m;const c=MODES[m];
-  $('#lt').textContent=c.t;$('#lp').textContent=c.p;$('#lGo').textContent=c.go;$('#lGo').hidden=!c.go;
+  $('#lt').textContent=c.t;$('#lp').textContent=c.p;$('#lGoT').textContent=c.go;$('#lGo').hidden=!c.go;
   const al=$('#lAlt');al.hidden=!c.alt;al.textContent=c.alt||'';
-  ['lId','lPw','lPw2','lCode'].forEach(i=>{const e=$('#'+i);e.hidden=!c.f.includes(i);e.value='';e.placeholder=(c.ph&&c.ph[i])||PH0[i]});
-  $('#rc').hidden=true;$('#lErr').textContent='';$('#lCo').textContent=db.company||CO;$('#lCo2').textContent=db.company||CO;paintLogo($('#lLogo'));$('#lock').hidden=false;paintInst();
+  ['lId','lPw','lPw2','lCode'].forEach(i=>{const e=$('#'+i),fl=e.closest('.fld'),t=(c.ph&&c.ph[i])||PH0[i];
+    fl.hidden=!c.f.includes(i);e.value='';fl.querySelector('.llbl').textContent=t;e.placeholder=/^confirm/i.test(t)?t:'Enter '+(/^your /i.test(t)?'':'your ')+(t==='User ID'?t:t.toLowerCase());
+    if(e.type!=='password'&&i!=='lId'&&i!=='lCode'){e.type='password';const pe=fl.querySelector('.lpe');if(pe){pe.classList.remove('on');pe.setAttribute('aria-label','Show password')}}});
+  $('#rc').hidden=true;$('#lErr').textContent='';paintCo();paintLogo($('#lLogo'));paintSky();$('#lNote').hidden=mode!=='login';$('#lock').hidden=false;paintInst();
   const f=c.f[0];if(f)$('#'+f).focus()}
-function paintLogo(e){e.textContent='';e.classList.toggle('has',!!db.logo);if(db.logo){const i=new Image();i.src=db.logo;i.alt='';e.append(i)}else e.innerHTML=BOLT}
+// Default logo is the ONS emblem; a logo uploaded by the admin replaces it
+function paintLogo(e){e.textContent='';e.classList.toggle('has',!!db.logo);e.classList.toggle('emb',!db.logo);const i=new Image();i.src=db.logo||'icons/icon-192.png';i.alt=db.logo?'':'ONS';e.append(i)}
+// Company name on the login page: the first two words big, the rest small (ONS Mechcon / Project Private Limited)
+function paintCo(){const w=(db.company||CO).trim().split(/\s+/);$('#lCo2').textContent=w.slice(0,2).join(' ');$('#lCo3').textContent=w.slice(2).join(' ')}
+// Show / hide password
+document.querySelectorAll('#lock .lpe').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.for),s=i.type==='password';i.type=s?'text':'password';b.classList.toggle('on',s);b.setAttribute('aria-label',s?'Hide password':'Show password')});
+// ---- power-plant skyline at dusk (v2: more depth, shading, light bloom, film grain) ----
+// Two stacked SVGs: a still one with all the heavy shading, and a light one for the moving parts
+// (steam, smoke, blinking lights, flickering windows). Decoration only.
+function paintSky(){const host=document.getElementById('lSky');if(!host||host.firstChild)return;
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const W=1600,H=420,G=410;               // G = ground line
+  const SV=inner=>`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  const b=[],f=[];
+
+  // ------------------------------------------------------------------ defs
+  b.push(`<defs>
+    <linearGradient id="lkskyTint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1f45" stop-opacity="0"/><stop offset=".6" stop-color="#1c4b93" stop-opacity=".22"/><stop offset="1" stop-color="#2a5db0" stop-opacity=".3"/></linearGradient>
+    <radialGradient id="lkhorizon" cx="760" cy="445" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffbf5e" stop-opacity=".95"/><stop offset=".22" stop-color="#ff8a2a" stop-opacity=".48"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".14"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lkmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <mask id="lkmk"><rect width="${W}" height="${H}" fill="url(#lkmg)"/></mask>
+    <linearGradient id="lktowA" x1="0" x2="1"><stop offset="0" stop-color="#040b20"/><stop offset=".3" stop-color="#0a1a3f"/><stop offset=".6" stop-color="#13295b"/><stop offset=".82" stop-color="#244779"/><stop offset=".94" stop-color="#3b5e99"/><stop offset="1" stop-color="#172d5d"/></linearGradient>
+    <linearGradient id="lktowB" x1="0" x2="1"><stop offset="0" stop-color="#08153a"/><stop offset=".3" stop-color="#102450"/><stop offset=".6" stop-color="#1b376a"/><stop offset=".82" stop-color="#2f528a"/><stop offset=".94" stop-color="#4b70a9"/><stop offset="1" stop-color="#21396f"/></linearGradient>
+    <linearGradient id="lkwarmR" x1="0" x2="1"><stop offset="0" stop-color="#ff8c32" stop-opacity="0"/><stop offset=".72" stop-color="#ff8c32" stop-opacity="0"/><stop offset="1" stop-color="#ff9a40" stop-opacity=".6"/></linearGradient>
+    <linearGradient id="lkwarmV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8c32" stop-opacity="0"/><stop offset="1" stop-color="#ff8c32" stop-opacity=".42"/></linearGradient>
+    <linearGradient id="lkchimG" x1="0" x2="1"><stop offset="0" stop-color="#4a70ab"/><stop offset=".18" stop-color="#1f3d76"/><stop offset=".6" stop-color="#0c1d46"/><stop offset="1" stop-color="#050c24"/></linearGradient>
+    <linearGradient id="lkbldg" x1="0" x2="1"><stop offset="0" stop-color="#0c1d48"/><stop offset=".5" stop-color="#09173a"/><stop offset="1" stop-color="#071230"/></linearGradient>
+    <linearGradient id="lktankG" x1="0" x2="1"><stop offset="0" stop-color="#050b20"/><stop offset=".55" stop-color="#16305f"/><stop offset="1" stop-color="#060e26"/></linearGradient>
+    <linearGradient id="lkhaze2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d9fdc" stop-opacity="0"/><stop offset="1" stop-color="#7d9fdc" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="lkfog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2a" stop-opacity="0"/><stop offset="1" stop-color="#ff8a2a" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="lkgnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1d3f"/><stop offset="1" stop-color="#060d22"/></linearGradient>
+    <radialGradient id="lklampG"><stop offset="0" stop-color="#ffd58a" stop-opacity=".95"/><stop offset=".25" stop-color="#ffa94a" stop-opacity=".4"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lkpoolG"><stop offset="0" stop-color="#ffb35a" stop-opacity=".4"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
+    <pattern id="lkribs" width="6" height="8" patternUnits="userSpaceOnUse"><rect width="1.7" height="8" fill="#fff" opacity=".07"/></pattern>
+    <filter id="lkb2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.5"/></filter>
+    <filter id="lkb5" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="lkb30" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="30"/></filter>
+    <filter id="lkgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/></filter>
+    <clipPath id="lkstk"><path d="M992,${G}L997,${G-350}L1013,${G-350}L1018,${G}Z"/></clipPath>
+  </defs>`);
+
+  // ------------------------------------------------------------------ sky and horizon glow
+  b.push(`<g mask="url(#lkmk)"><rect width="${W}" height="${H}" fill="url(#lkskyTint)"/><rect width="${W}" height="${H}" fill="url(#lkhorizon)"/>
+    <ellipse cx="760" cy="${G-4}" rx="560" ry="70" fill="#ffae4a" opacity=".42" filter="url(#lkb30)"/></g>`);
+
+  // ------------------------------------------------------------------ depth 3: a second, distant plant in the haze
+  const ct=(cx,bw,tw,thw,h)=>{const L=cx-bw/2,R=cx+bw/2,tl=cx-tw/2,tr=cx+tw/2,hl=cx-thw/2,hr=cx+thw/2,ty=G-h*.72;
+    return {body:`M${L},${G}C${L+10},${G-h*.30} ${hl},${G-h*.5} ${hl},${ty}C${hl},${G-h*.86} ${tl},${G-h*.92} ${tl},${G-h}L${tr},${G-h}C${tr},${G-h*.92} ${hr},${G-h*.86} ${hr},${ty}C${hr},${G-h*.5} ${R-10},${G-h*.30} ${R},${G}Z`,
+            rim:`M${tr},${G-h}C${tr},${G-h*.92} ${hr},${G-h*.86} ${hr},${ty}C${hr},${G-h*.5} ${R-10},${G-h*.30} ${R},${G}`}};
+  let hills=`M0,${G}V${G-18}`;for(let x=0;x<=W;x+=26)hills+=`L${x},${G-14-rnd()*16}`;hills+=`V${G}Z`;
+  b.push(`<g fill="#2c5199" opacity=".34"><path d="${ct(1295,104,64,54,120).body}"/><path d="${ct(1385,94,60,50,104).body}"/>
+    <path d="M1196,${G}L1199,${G-215}L1207,${G-215}L1210,${G}Z"/><rect x="1130" y="${G-26}" width="330" height="26"/><rect x="1480" y="${G-34}" width="90" height="34"/></g>
+    <path d="${hills}" fill="#143273" opacity=".6"/>`);
+
+  // far high-voltage towers and wires
+  const tower=(x,h,w)=>{const bt=G-8,t=bt-h;let d=`M${x-w},${bt}L${x-3},${t}M${x+w},${bt}L${x+3},${t}`;
+    [[.93,1.7],[.76,3.0],[.58,2.3]].forEach(([k,a])=>{const y=bt-h*k;d+=`M${x-w*a},${y}L${x+w*a},${y}`});
+    for(let i=0;i<7;i++){const y1=bt-h*i/7,y2=bt-h*(i+1)/7,w1=w+(3-w)*(i/7),w2=w+(3-w)*((i+1)/7);d+=`M${x-w1},${y1}L${x+w2},${y2}M${x+w1},${y1}L${x-w2},${y2}`}
+    return d};
+  const wire=(x1,h1,w1,x2,h2,w2)=>{let d='';[[.93,1.7],[.76,3.0],[.58,2.3]].forEach(([k,a])=>{const y1=G-8-h1*k,y2=G-8-h2*k,xa=x1+w1*a,xb=x2-w2*a;d+=`M${xa},${y1}Q${(xa+xb)/2},${Math.max(y1,y2)+22} ${xb},${y2}`});return d};
+  const T=[[60,150,13],[225,128,12],[1460,176,14],[1590,150,13]];
+  let far=`<g fill="none" stroke="#3a5ea3" opacity=".6"><g stroke-width="1.5">`;
+  T.forEach(([x,h,w])=>far+=`<path d="${tower(x,h,w)}"/>`);
+  far+=`</g><g stroke-width="1"><path d="${wire(60,150,13,225,128,12)}"/><path d="${wire(1460,176,14,1590,150,13)}"/><path d="M60,${G-8-150*.93}L0,${G-8-150*.93+14}M${60+13*1.7},${G-8-150*.76}L0,${G-8-150*.76+20}"/></g></g>`;
+  b.push(far);
+  b.push(`<rect y="${G-190}" width="${W}" height="190" fill="url(#lkhaze2)"/>`);           // blue haze between the layers
+
+  // ------------------------------------------------------------------ depth 2: sheds
+  b.push(`<g fill="#14316d" opacity=".6"><rect x="120" y="${G-34}" width="70" height="34" rx="2"/><rect x="205" y="${G-26}" width="46" height="26"/><rect x="560" y="${G-40}" width="80" height="40"/><path d="M262,${G}V${G-30}L280,${G-40}L330,${G-40}V${G}Z"/></g>`);
+
+  // ------------------------------------------------------------------ depth 1: the plant
+  // cooling towers: ribbed concrete shell, light from the horizon on the right edge, A-frame columns at the base
+  const drawCT=(cx,bw,tw,thw,h,grad,id)=>{const c=ct(cx,bw,tw,thw,h),L=cx-bw/2;
+    let o=`<clipPath id="lkcl${id}"><path d="${c.body}"/></clipPath><path d="${c.body}" fill="url(#${grad})"/><g clip-path="url(#lkcl${id})">`;
+    o+=`<rect x="${L}" y="${G-h}" width="${bw}" height="${h}" fill="url(#lkribs)"/>`;
+    for(let k=.06;k<1;k+=.075)o+=`<path d="M${L},${G-h*k}H${L+bw}" stroke="#000" stroke-opacity=".2"/>`;
+    for(let x=L+8;x<L+bw-8;x+=13)o+=`<path d="M${x},${G}L${x+6.5},${G-18}L${x+13},${G}" fill="none" stroke="#02061a" stroke-opacity=".75" stroke-width="2.2"/>`;
+    o+=`<path d="M${cx-9},${G}V${G-14}Q${cx},${G-24} ${cx+9},${G-14}V${G}Z" fill="#02061a"/><path d="M${cx-6},${G}V${G-12}Q${cx},${G-19} ${cx+6},${G-12}V${G}Z" fill="#ff9a3a" opacity=".3"/>`;
+    o+=`<rect x="${L}" y="${G-h}" width="${bw}" height="${h}" fill="url(#lkwarmR)"/><rect x="${L}" y="${G-h}" width="${bw}" height="${h}" fill="url(#lkwarmV)"/></g>`;
+    o+=`<ellipse cx="${cx}" cy="${G-h}" rx="${tw/2}" ry="5.5" fill="#3a5d98"/><ellipse cx="${cx}" cy="${G-h+.5}" rx="${tw/2-3}" ry="3.6" fill="#040d26"/>`;
+    o+=`<path d="${c.rim}" fill="none" stroke="#ffa447" stroke-opacity=".6" stroke-width="1.8"/>`;
+    return o};
+  b.push(drawCT(560,190,118,100,205,'lktowB','B'));
+  b.push(drawCT(405,214,124,102,252,'lktowA','A'));
+
+  // boiler house (steel frame with bracing), coal bunker + conveyor, duct, precipitator
+  const lit=[];                      // lit windows: drawn twice (soft bloom + crisp)
+  let bo=`<rect x="640" y="${G-190}" width="64" height="190" fill="url(#lkbldg)"/><rect x="636" y="${G-196}" width="72" height="8" fill="#0b1c45"/>`;
+  bo+=`<path d="M668,${G-196}L716,${G-300}L724,${G-294}L676,${G-190}Z" fill="#0a1a40"/>`;          // conveyor gallery
+  for(let i=0;i<5;i++){const t=i/4,x=672+t*46,y=G-193-t*104;bo+=`<path d="M${x},${y}L${x+6},${y+38}" stroke="#244a8c" stroke-opacity=".55"/>`}
+  bo+=`<rect x="700" y="${G-285}" width="150" height="285" fill="url(#lkbldg)"/><rect x="722" y="${G-322}" width="106" height="40" fill="#0a1a40"/><rect x="738" y="${G-338}" width="30" height="16" fill="#0a1a40"/>`;
+  for(let k=1;k<8;k++)bo+=`<path d="M700,${G-285+k*36}H850" stroke="#2a5099" stroke-opacity=".6" stroke-width="1.4"/><path d="M700,${G-285+k*36+2}H850" stroke="#000" stroke-opacity=".35"/>`;
+  for(let i=0;i<=4;i++)bo+=`<path d="M${700+i*37.5},${G-285}V${G}" stroke="#2a5099" stroke-opacity=".6" stroke-width="1.6"/>`;
+  const flick=[];
+  for(let i=0;i<4;i++)for(let j=0;j<8;j++){const x0=700+i*37.5,y0=G-285+j*36;
+    if(rnd()<.55)bo+=`<path d="M${x0},${y0}L${x0+37.5},${y0+36}M${x0+37.5},${y0}L${x0},${y0+36}" stroke="#21468a" stroke-opacity=".55"/>`;
+    else if(rnd()<.55){const w={x:x0+12,y:y0+10,w:13,h:17,o:(.45+rnd()*.5).toFixed(2)};if(rnd()<.3)flick.push(w);else lit.push(w)}}
+  bo+=`<rect x="686" y="${G-250}" width="12" height="250" fill="#0c1e48"/><path d="M687,${G-250}V${G}" stroke="#ff9a3a" stroke-opacity=".35" stroke-width="1.4"/>`;      // hot pipe
+  bo+=`<rect x="852" y="${G-200}" width="9" height="200" fill="#0c1e48"/>`;
+  let st=`M850,${G}`;for(let y=0;y<200;y+=18)st+=`L${y%36?850:866},${G-y-18}`;                   // outside staircase
+  bo+=`<path d="${st}" fill="none" stroke="#2f5aa3" stroke-opacity=".7" stroke-width="1.4"/>`;
+  bo+=`<path d="M828,${G-300}H892V${G-125}" fill="none" stroke="#0c1e48" stroke-width="9"/><path d="M828,${G-303}H895" stroke="#4a76bd" stroke-opacity=".35"/>`;                // duct to the precipitator
+  bo+=`<path d="M850,${G-285}V${G}" stroke="#ffa447" stroke-opacity=".55" stroke-width="1.6"/>`;
+  bo+=`<rect x="890" y="${G-125}" width="84" height="125" fill="url(#lkbldg)"/><path d="M890,${G-125}h84" stroke="#3a62a8" stroke-opacity=".5" stroke-width="2"/>`;
+  for(let x=896;x<974;x+=8)bo+=`<path d="M${x},${G-125}V${G}" stroke="#17336f" stroke-opacity=".85"/>`;
+  bo+=`<path d="M890,${G-134}h84M890,${G-134}v9M974,${G-134}v9M920,${G-134}v9M950,${G-134}v9" stroke="#3a62a8" stroke-opacity=".5"/>`;
+  [[702,G-338],[722,G-322],[848,G-285],[892,G-125]].forEach(([x,y])=>lit.push({x:x-1.5,y:y-1.5,w:3,h:3,o:'1'}));   // corner lights
+  b.push(bo);
+
+  // chimney: light from the horizon on its left edge, red bands, platform
+  let ch=`<path d="M992,${G}L997,${G-350}L1013,${G-350}L1018,${G}Z" fill="url(#lkchimG)"/><g clip-path="url(#lkstk)">`;
+  [350,310,270].forEach(y=>ch+=`<rect x="985" y="${G-y}" width="40" height="18" fill="#7a2432" opacity=".85"/>`);
+  for(let y=24;y<350;y+=24)ch+=`<path d="M985,${G-y}H1025" stroke="#000" stroke-opacity=".22"/>`;
+  ch+=`</g><path d="M992,${G}L997,${G-350}" stroke="#ffa447" stroke-opacity=".5" stroke-width="1.4"/>`;
+  ch+=`<rect x="989" y="${G-210}" width="32" height="3" fill="#0a1a40"/><path d="M989,${G-210}v-9M1021,${G-210}v-9M989,${G-217}h32" stroke="#2f5aa3" stroke-opacity=".6"/>`;
+  b.push(ch);
+
+  // turbine hall
+  let th=`<path d="M1040,${G}V${G-100}L1080,${G-124}H${W}V${G}Z" fill="url(#lkbldg)"/><rect x="1110" y="${G-140}" width="400" height="16" fill="#0a1a40"/>`;
+  th+=`<path d="M1040,${G}V${G-100}L1080,${G-124}H${W}" fill="none" stroke="#ffa447" stroke-opacity=".4" stroke-width="1.4"/>`;
+  for(let x=1060;x<W;x+=40)th+=`<path d="M${x},${G-122}V${G}" stroke="#12295e" stroke-opacity=".7"/>`;
+  th+=`<path d="M1040,${G-95}H${W}M1040,${G-40}H${W}" stroke="#2a5099" stroke-opacity=".35"/>`;
+  for(let x=1060;x<W;x+=20){if(rnd()<.55)lit.push({x,y:G-86,w:11,h:15,o:(.4+rnd()*.55).toFixed(2)});if(rnd()<.4)lit.push({x,y:G-56,w:11,h:15,o:(.3+rnd()*.5).toFixed(2)})}
+  b.push(th);
+
+  // window glow: a soft blurred copy under the crisp windows
+  b.push(`<g filter="url(#lkb5)" fill="#ff9a3a">${lit.map(w=>`<rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" opacity="${w.o}"/>`).join('')}</g>`);
+  b.push(`<g fill="#ffd27a">${lit.map(w=>`<rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" rx="1" opacity="${w.o}"/>`).join('')}</g>`);
+
+  // ------------------------------------------------------------------ warm haze over the plant, then the foreground
+  b.push(`<rect y="${H-200}" width="${W}" height="200" fill="url(#lkfog)"/>`);
+
+  let fg=`<g fill="url(#lktankG)"><rect x="85" y="${G-48}" width="66" height="48" rx="3"/><rect x="205" y="${G-40}" width="56" height="40" rx="3"/><rect x="390" y="${G-56}" width="72" height="56" rx="3"/></g>`;
+  fg+=`<g fill="#3a62a8" opacity=".6"><ellipse cx="118" cy="${G-48}" rx="33" ry="5"/><ellipse cx="233" cy="${G-40}" rx="28" ry="4"/><ellipse cx="426" cy="${G-56}" rx="36" ry="5"/></g>`;
+  fg+=`<g stroke="#08122b" stroke-linecap="round"><path d="M520,${G-44}H700M520,${G-37}H700M520,${G-30}H700" stroke-width="4"/>`;
+  for(let x=540;x<700;x+=52)fg+=`<path d="M${x},${G-47}V${G}" stroke-width="3"/>`;
+  fg+=`</g><path d="M520,${G-45.5}H700M520,${G-38.5}H700M520,${G-31.5}H700" stroke="#4a76bd" stroke-opacity=".3"/>`;
+  // coal pile and transformers on the right
+  fg+=`<path d="M1230,${G}C1262,${G-18} 1300,${G-46} 1345,${G-42}C1392,${G-38} 1420,${G-20} 1452,${G}Z" fill="#060e27"/>`;
+  [1480,1530].forEach(x=>{fg+=`<rect x="${x}" y="${G-34}" width="34" height="34" fill="#08122f"/>`;for(let i=0;i<6;i++)fg+=`<path d="M${x+4+i*5.4},${G-34}V${G}" stroke="#1b3a77" stroke-opacity=".7"/>`;fg+=`<circle cx="${x+17}" cy="${G-38}" r="1.8" fill="#ff5a48"/>`});
+  // fence
+  fg+=`<path d="M0,${G-24}H${W}" stroke="#060e26" stroke-width="1.4"/>`;
+  for(let x=10;x<W;x+=48)fg+=`<path d="M${x},${G-30}V${G}M${x},${G-30}l8,-6" stroke="#060e26" stroke-width="2"/>`;
+  b.push(fg);
+  // ground, then lamp posts with their light pools
+  b.push(`<rect x="0" y="${G-6}" width="${W}" height="30" fill="url(#lkgnd)"/>`);
+  let lp='';[110,330,590,845,1180,1380,1545].forEach(x=>{
+    lp+=`<ellipse cx="${x+16}" cy="${G+1}" rx="70" ry="7" fill="url(#lkpoolG)"/>`;
+    lp+=`<path d="M${x},${G}V${G-76}Q${x+2},${G-82} ${x+16},${G-79}" fill="none" stroke="#050c22" stroke-width="3"/>`;
+    lp+=`<circle cx="${x+16}" cy="${G-77}" r="30" fill="url(#lklampG)"/><circle cx="${x+16}" cy="${G-77}" r="2.6" fill="#fff0c8"/>`});
+  b.push(lp);
+
+  // film grain on top of everything, so it reads as a photograph rather than flat shapes
+  b.push(`<g mask="url(#lkmk)"><rect width="${W}" height="${H}" filter="url(#lkgrain)" opacity=".16" style="mix-blend-mode:overlay"/></g>`);
+
+  // ------------------------------------------------------------------ animated layer
+  f.push(`<defs>
+    <radialGradient id="lkpuffG"><stop offset="0" stop-color="#fff0df" stop-opacity=".62"/><stop offset=".55" stop-color="#ffe2c4" stop-opacity=".26"/><stop offset="1" stop-color="#ffd2a8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lksmokeG"><stop offset="0" stop-color="#c9d6ee" stop-opacity=".5"/><stop offset=".6" stop-color="#b3c3e2" stop-opacity=".2"/><stop offset="1" stop-color="#a5b7da" stop-opacity="0"/></radialGradient>
+    <filter id="lkfb2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>`);
+  // steam from the cooling towers: warm-lit puffs that grow and lean with the wind
+  let pf='';
+  [[405,252,6],[560,205,5]].forEach(([x,h,n],t)=>{for(let i=0;i<n;i++){
+    pf+=`<circle class="lk-puff" cx="${x+(i%2?9:-7)}" cy="${G-h-8}" r="${34+i%3*9}" fill="url(#lkpuffG)" style="animation-delay:${-(i*2.4+t*1.1)}s"/>`}});
+  f.push(pf);
+  let sm='';[0,-3.5,-7,-10.5].forEach(d=>sm+=`<circle class="lk-puff lk-s" cx="1005" cy="${G-366}" r="22" fill="url(#lksmokeG)" style="animation-delay:${d}s"/>`);
+  f.push(sm);
+  // aviation lights on the chimney
+  f.push(`<circle class="lk-blink" cx="1005" cy="${G-356}" r="12" fill="#ff4d3a" opacity=".55" filter="url(#lkfb2)"/><circle class="lk-blink" cx="1005" cy="${G-356}" r="3" fill="#ff7a66"/>
+          <circle class="lk-blink" cx="1005" cy="${G-212}" r="2.4" fill="#ff7a66" style="animation-delay:1.2s"/>`);
+  // a few windows that flicker
+  f.push(`<g fill="#ffcf78">${flick.map((w,i)=>`<rect class="lk-win" x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" rx="1" opacity="${w.o}" style="animation-delay:${-i*1.3}s"/>`).join('')}</g>`);
+
+  host.innerHTML=SV(b.join(''))+SV(f.join(''));
+}
+
 function splash(){paintLogo($('#wLogo'));$('#wCo').textContent=db.company||CO;const w=$('#welcome');w.hidden=false;
   let d=0;const end=()=>{if(!d){d=1;w.hidden=true}};w.onclick=end;setTimeout(end,1100);if(role!=='admin'&&!tutSeen())setTimeout(openTut,2500)}
 async function enter(p,fresh){
@@ -1503,7 +1799,7 @@ $('#lGo').onclick=async()=>{
   finally{$('#lGo').disabled=false}
 };
 $('#lAlt').onclick=()=>{const am=MODES[mode].am;if(am==='cancel')$('#lock').hidden=true;else if(am==='forgot')err('Please ask your admin to reset your password. If you are the admin, ask the person who set up the directory.')};
-$('#lock').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
+$('#lock').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON')$('#lGo').click()});
 // ---------- Install as an app (Android/desktop Chrome: real install prompt; iPhone: Add to Home Screen hint) ----------
 let instEv=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
