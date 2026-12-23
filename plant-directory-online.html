@@ -74,6 +74,14 @@ main{padding:26px 36px 40px;min-width:0;max-width:1200px;width:100%}
 .ph{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:var(--soft);font-size:15px;font-variant-numeric:tabular-nums;text-align:left}
 .ph:hover{background:var(--navy);color:#fff}
 .ph em{margin-left:auto;font-style:normal;font-size:12px;opacity:.6}
+/* the number is a call link (tel:) for every role */
+a.ph{text-decoration:none;color:inherit;cursor:pointer}
+a.ph em{opacity:.85;font-weight:600;color:var(--navy)}a.ph:hover em{color:#fff}
+.ph.none,.sphn.none{cursor:default}.ph.none:hover,.sphn.none:hover{background:var(--soft);color:inherit}
+.phr{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}.phr .ph{flex:1;width:auto;min-width:0}
+.phr .cp,.trow .cp{flex:none;cursor:pointer}
+.trow{display:flex;gap:4px;align-items:center;white-space:nowrap}.trow+.trow{margin-top:4px}
+a.sm.tel{font-variant-numeric:tabular-nums}a.sm.tel:hover{background:var(--navy);color:#fff}
 .pc{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .cf{display:flex;gap:6px;justify-content:flex-end;margin-top:auto}
 .sm{padding:4px 11px;font-size:13px;border:1px solid var(--line);border-radius:8px;background:none}
@@ -232,8 +240,9 @@ button.stat{font:inherit;color:#fff;text-align:left}
 .sgh:hover{background:var(--line)}.sgh b{font-size:16px}.sgh .n{margin-left:auto;color:var(--mute);font-size:13px}
 .sc{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
 .sc .av{width:38px;height:38px;font-size:13px}.sc .info{flex:1 1 220px;min-width:0}
-.sc .btns{display:flex;gap:6px;align-items:center}
+.sc .btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .sphn{padding:8px 14px;border:0;border-radius:9px;background:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
+a.sphn{text-decoration:none;color:inherit;display:inline-block;cursor:pointer}
 .sphn:hover{background:var(--navy);color:#fff}
 mark{background:color-mix(in srgb,var(--amber) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 
@@ -755,7 +764,10 @@ function renderCore(){
     ['Name','Designation','Department','Phone','Mail ID','Remark',sel==='all'?(sec==='ho'?'Head office':sec==='dl'?'Dealer':'Plant'):'',''].forEach((x,i)=>h.append(el('th',i>=4&&i<7?'hide-m':null,x)));tb.append(h);
     rows.forEach(c=>{const tr=el('tr'),pl=plantOf(c.plantId);
       tr.append(el('td','nm',c.name),el('td',null,c.designation||'-'),el('td',null,c.dept||'-'));
-      const tp=el('td'),ph=el('button','sm',c.phone||'-');ph.title='Click to copy';ph.onclick=()=>copy(c.phone);tp.append(ph);tr.append(tp);
+      const tp=el('td'),pn=phones(c.phone);if(!pn.length)tp.textContent='-';
+      pn.forEach(x=>{const w=el('div','trow');
+        if(x.tel){const a=el('a','sm tel',x.txt);a.href='tel:'+x.tel;a.title='Call '+x.txt;w.append(a)}else w.append(el('span',null,x.txt));
+        const cb=el('button','sm cp','Copy');cb.title='Copy this number';cb.onclick=()=>copy(x.txt);w.append(cb);tp.append(w)});tr.append(tp);
       const te=el('td','hide-m');if(c.email){const a=el('a',null,c.email);a.href='mailto:'+c.email;te.append(a)}else te.textContent='-';tr.append(te,el('td','hide-m',c.remark||'-'));
       const tq=el('td','hide-m');if(sel==='all'&&pl){tq.append(pl.name+' ');tq.append(tagOf(pl))}tr.append(tq);
       const ta=el('td','a');ta.append(...act(c));tr.append(ta);tb.append(tr)});
@@ -764,13 +776,23 @@ function renderCore(){
   rows.forEach(c=>{const pl=plantOf(c.plantId),card=el('div','card'+(pl&&pl.type?' '+pl.type:''));
     const top=el('div','ctop'),av=el('div','av',ini(c.name)),inf=el('div');av.style.background=hue(c.name);
     inf.append(el('div','nm',c.name),el('div','ds',(c.designation||'No designation')+(c.dept?' – '+c.dept:'')));top.append(av,inf);card.append(top);
-    const ph=el('button','ph');ph.title='Click to copy';ph.innerHTML=PH;ph.append(c.phone||'No number');ph.append(el('em',null,'Copy'));ph.onclick=()=>copy(c.phone);card.append(ph);
+    const pn=phones(c.phone);
+    if(!pn.length){const n=el('div','ph none');n.innerHTML=PH;n.append('No number');card.append(n)}
+    pn.forEach(x=>{const r=el('div','phr'),a=el(x.tel?'a':'div','ph'+(x.tel?'':' none'));
+      if(x.tel){a.href='tel:'+x.tel;a.title='Call '+x.txt}
+      a.innerHTML=PH;a.append(x.txt);if(x.tel)a.append(el('em',null,'Call'));
+      const cb=el('button','sm cp','Copy');cb.title='Copy this number';cb.onclick=()=>copy(x.txt);r.append(a,cb);card.append(r)});
     if(c.email){const m=el('a','em',c.email);m.href='mailto:'+c.email;card.append(m)}
     if(c.remark)card.append(el('div','rm',c.remark));
     if(sel==='all'&&pl){const pc=el('div','pc');pc.append(el('span','dot '+(pl.type||'')),pl.name);card.append(pc)}
-    const cf=el('div','cf');if(c.phone){const a=el('a','sm','Call');a.href='tel:'+c.phone.replace(/[^\d+]/g,'');cf.append(a)}cf.append(...act(c));card.append(cf);g.append(card)});
+    const cf=el('div','cf');cf.append(...act(c));card.append(cf);g.append(card)});
   box.append(g);
 }
+// ---------- Calling ----------
+// Every role (viewer, staff, editor, admin) can call: the number itself is a tel: link. On a phone it opens the dialer;
+// on a computer it opens the calling app (for example FaceTime). A cell with more than one number gets one link per number.
+const telOf=s=>{s=String(s||'').replace(/\(.*?\)/g,' ').replace(/\b(?:ext|extn|extension)\b.*$/i,'');const d=s.replace(/\D/g,'');return d.length<6?'':(/^\s*\+/.test(s)?'+':'')+d};
+const phones=s=>String(s||'').split(/[\/,;|\n]+|\s+(?:or|and)\s+/i).map(x=>x.trim()).filter(Boolean).map(x=>({txt:x,tel:telOf(x)}));
 function copy(t){if(!t)return;
   const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');toast('Number copied')}catch(e){}a.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('Number copied'),fb);else fb()}
@@ -955,8 +977,11 @@ function renderSearch(){
       av.style.background=hue(c.name);n.append(hl(c.name,words));d.append(hl((c.designation||'No designation')+(c.dept?' – '+c.dept:''),words));
       inf.append(n,d);
       if(c.email){const m=el('a','em');m.href='mailto:'+c.email;m.append(hl(c.email,words));inf.append(m)}
-      const bt=el('div','btns'),ph=el('button','sphn');ph.title='Click to copy';ph.append(hl(c.phone||'No number',words));ph.onclick=()=>copy(c.phone);bt.append(ph);
-      if(c.phone){const a=el('a','sm','Call');a.href='tel:'+c.phone.replace(/[^\d+]/g,'');bt.append(a)}
+      const bt=el('div','btns'),pn=phones(c.phone);
+      if(!pn.length)bt.append(el('span','sphn none','No number'));
+      pn.forEach(x=>{const a=el(x.tel?'a':'span','sphn'+(x.tel?'':' none'));if(x.tel){a.href='tel:'+x.tel;a.title='Call '+x.txt}
+        a.append(hl(x.txt,words));bt.append(a);
+        const cb=el('button','sm cp','Copy');cb.title='Copy this number';cb.onclick=()=>copy(x.txt);bt.append(cb)});
       r.append(av,inf,bt);body.append(r)});
     g.append(body);box.append(g)})}
 $('#sclr').onclick=()=>{q='';$('#search').value='';render();$('#search').focus()};
@@ -983,8 +1008,8 @@ const TUT=[
   v:'<div class="tvt"><i class="g">89<small>Govt. plants</small></i><i>47<small>Private plants</small></i><i>32<small>Head offices</small></i><i>12<small>Dealers</small></i></div>'},
  {en:['Four sections','Use the tabs on the left: Govt. clients, Private clients, Head offices and Dealers. Each tab keeps its own separate list.'],
   v:'<div class="tvtabs"><span>Dashboard</span><span class="on">Govt. clients</span><span>Private clients</span><span>Head offices</span><span>Dealers</span></div>'},
- {en:['Open a plant and see its numbers','Tap Plants on the blue panel at the top, or pick a plant from the list on the left. All the people of that plant appear as cards. Tap the number to copy it, or tap Call to dial from your phone.'],
-  v:'<div class="card"><div class="ctop"><div class="av" style="background:#c2410c">JP</div><div><div class="nm">Jeetu Parwani</div><div class="ds">AO – Accounts Officer</div></div></div><div class="ph">'+PH+'8668776869<em>Copy</em></div></div>'},
+ {en:['Open a plant and see its numbers','Tap Plants on the blue panel at the top, or pick a plant from the list on the left. All the people of that plant appear as cards. Tap the number to call it (on a phone it opens the dialer, on a computer it opens the calling app). Tap Copy to copy the number instead.'],
+  v:'<div class="card"><div class="ctop"><div class="av" style="background:#c2410c">JP</div><div><div class="nm">Jeetu Parwani</div><div class="ds">AO – Accounts Officer</div></div></div><div class="phr"><div class="ph">'+PH+'8668776869<em>Call</em></div><span class="sm cp">Copy</span></div></div>'},
  {en:['Search','Type anything in the search bar: a plant name, a person, a designation, a department or a number. Search works inside the tab you are in. On the Dashboard it searches everywhere. Tap the arrow to peek at the numbers, or tap the name to open the full plant. Press × to clear.'],
   v:'<div class="tvsb"><span>maha<mark>genco</mark></span><span class="arr" style="transform:rotate(180deg);background:var(--amber);border-color:var(--amber);color:var(--onacc)">'+ARR+'</span></div>'},
  {en:['Add a new plant or contact','Use the yellow “+ Add” button on the right to add a new plant, head office or dealer. Then open it, press “+ Add contact”, fill in the name, designation, department, phone, mail ID and remark, and press Save.'],
